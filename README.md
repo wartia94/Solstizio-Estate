@@ -20,6 +20,13 @@ carichi le foto e compili fonte e licenza di ogni immagine. I visitatori restano
    ```
 Per togliere un admin: `delete from public.admins where email = 'nome@esempio.it';`
 
+Campi utili della tabella `admins`: `nome`, `attivo` (metti `false` per sospendere un admin senza cancellarlo),
+`ultimo_accesso` (aggiornato a ogni login), `note`.
+
+## Statistiche
+`/statistiche.html` (solo admin): visite, pagine viste, durata media, tempo totale, completamento del tour,
+tempo medio e scorrimento per tappa, dispositivi. I dati sono anonimi: nessun cookie, un id casuale per scheda del browser.
+
 Consigliato: Authentication → Sign In / Providers → disattiva *Allow new users to sign up*, così gli account li crei solo tu.
 
 ## Modificare i contenuti dal pannello Supabase (alternativa)

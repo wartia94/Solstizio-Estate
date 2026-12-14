@@ -233,6 +233,7 @@ $("stop").addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedT
 const C=window.TOUR_CONFIG||{};
 async function load(){
   const slug=new URLSearchParams(location.search).get("tour")||C.tour||"battaglia-del-solstizio";
+  slugNow=slug;
   if(!C.url||!C.anonKey)throw new Error("Supabase non configurato")
   const q=`${C.url}/rest/v1/tours?slug=eq.${encodeURIComponent(slug)}&select=museo,titolo,intro,tappe(*)&tappe.order=ordine`;
   const r=await fetch(q,{headers:{apikey:C.anonKey}});
@@ -246,7 +247,22 @@ async function load(){
   document.title=T.titolo;
   $("status").hidden=true;
 }
-load().then(()=>{route();window.addEventListener("hashchange",route)}).catch(e=>{$("status").textContent="Impossibile caricare il tour ("+e.message+")."});
+/* statistiche anonime: nessun cookie, nessun dato personale; un id casuale vale solo per questa scheda */
+const SID=(()=>{const n=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+  try{let v=sessionStorage.getItem("tour-sessione");if(!v){v=n();sessionStorage.setItem("tour-sessione",v)}return v}catch(e){return n()}})();
+const DEV=matchMedia("(pointer:coarse)").matches?(Math.min(screen.width,screen.height)>=700?"tablet":"mobile"):"desktop";
+let slugNow="",vw=null;
+const scrollPct=()=>{const h=document.documentElement.scrollHeight-innerHeight;return h<=0?100:Math.min(100,Math.max(0,Math.round(scrollY/h*100)))};
+function send(row){try{fetch(C.url+"/rest/v1/visite",{method:"POST",keepalive:true,headers:{apikey:C.anonKey,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).catch(()=>{})}catch(e){}}
+function flush(){if(!vw)return;const ms=vw.acc+(vw.t0?Date.now()-vw.t0:0),d=Math.min(7200,Math.round(ms/1000));
+  if(d>=1&&!vw.sent){send({sessione:SID,tour_slug:slugNow,vista:vw.vista,tappa:vw.tappa,durata_sec:d,scroll_pct:vw.sc,dispositivo:DEV});vw.sent=true}}
+function track(){flush();const h=location.hash.slice(1),i=T.tappe.findIndex((s,k)=>sid(s,k)===h);
+  vw={vista:h==="fine"?"fine":i>=0?"tappa":"elenco",tappa:i>=0?i+1:null,t0:Date.now(),acc:0,sc:scrollPct(),sent:false}}
+addEventListener("scroll",()=>{if(vw)vw.sc=Math.max(vw.sc,scrollPct())},{passive:true});
+document.addEventListener("visibilitychange",()=>{if(!vw)return;if(document.hidden){vw.acc+=vw.t0?Date.now()-vw.t0:0;vw.t0=null;flush()}else if(vw.sent){const v=vw;track();vw.vista=v.vista;vw.tappa=v.tappa}else vw.t0=Date.now()});
+addEventListener("pagehide",()=>{if(vw){vw.acc+=vw.t0?Date.now()-vw.t0:0;vw.t0=null}flush()});
+const go2=()=>{route();track()};
+load().then(()=>{go2();window.addEventListener("hashchange",go2)}).catch(e=>{$("status").textContent="Impossibile caricare il tour ("+e.message+")."});
 }
 </script>
 </body>

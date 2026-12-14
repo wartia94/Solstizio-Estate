@@ -59,6 +59,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
 <body>
 <header>
   <h1>Battaglia del Solstizio · Gestione</h1>
+  <a href="statistiche.html">Statistiche</a>
   <a href="./" target="_blank" rel="noopener">Apri il sito</a>
   <span id="who"></span>
   <button id="out" class="small" hidden>Esci</button>
@@ -79,7 +80,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
 
   <section id="vNo" class="login panel" hidden>
     <h2>Account non abilitato</h2>
-    <p>Hai effettuato l'accesso, ma questo account non è nella lista degli admin. Chiedi a un admin di aggiungerlo.</p>
+    <p>Hai effettuato l'accesso, ma questo account non è tra gli admin attivi. Chiedi a un admin di aggiungerlo.</p>
   </section>
 
   <section id="vApp" hidden>
@@ -187,9 +188,9 @@ function view(v){for(const k of ["vLogin","vNo","vApp"])$(k).hidden=k!==v;$("out
 async function session(s){
   if(!s){$("who").textContent="";view("vLogin");return}
   $("who").textContent=s.user.email;
-  const {data,error}=await sb.from("admins").select("user_id").eq("user_id",s.user.id).maybeSingle();
+  const {data,error}=await sb.from("admins").select("attivo").eq("user_id",s.user.id).maybeSingle();
   if(error)return fail(error);
-  if(!data){view("vNo");return}
+  if(!data?.attivo){view("vNo");return}
   view("vApp");await loadTours();
 }
 
@@ -247,7 +248,7 @@ function licCheck(){const has=!$("s_img").hidden;$("licWarn").hidden=!(has&&!$("
 /* eventi */
 $("fLogin").onsubmit=async e=>{e.preventDefault();$("loginMsg").textContent="Accesso in corso…";
   const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value});
-  $("loginMsg").textContent=error?"Email o password non corrette.":"";};
+  $("loginMsg").textContent=error?"Email o password non corrette.":"";if(!error)sb.rpc("segna_accesso").then(()=>{});};
 $("out").onclick=()=>sb.auth.signOut();
 $("tourSel").onchange=e=>pickTour(e.target.value);
 $("newTour").onclick=()=>{tour=null;fillTour();stops=[];stop=null;$("fStop").hidden=true;renderStops();$("t_museo").focus()};
