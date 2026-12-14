@@ -33,6 +33,8 @@ header p{margin:0 0 18px;max-width:56ch;opacity:.88}
 .meta b{color:var(--gold);font-weight:700}
 .prog{height:6px;background:rgba(255,255,255,.18)}
 .prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+#lang{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;font:inherit;font-size:14px;min-height:36px;padding:0 10px}
+#lang option{color:#000}
 .sample{font-size:13px;color:var(--soft);margin:14px 0 0}
 /* elenco */
 ol.stops{list-style:none;margin:18px 0 28px;padding:0;position:relative}
@@ -84,7 +86,7 @@ ol.stops:before{content:"";position:absolute;left:23px;top:24px;bottom:24px;widt
 <main id="home">
   <header>
     <div class="wrap">
-      <div class="top"><span id="museo">Museo</span><span id="lang">Italiano</span></div>
+      <div class="top"><span id="museo">Museo</span><select id="lang" aria-label="Lingua" hidden></select></div>
       <h1 id="titolo">Tour</h1>
       <p id="intro"></p>
       <div class="meta" id="meta"></div>
@@ -92,18 +94,18 @@ ol.stops:before{content:"";position:absolute;left:23px;top:24px;bottom:24px;widt
     <div class="prog"><i id="progHome" style="width:0"></i></div>
   </header>
   <div class="wrap">
-    <p class="sample" id="status" role="status">Caricamento del tour…</p>
+    <p class="sample" id="status" role="status"><span data-i="loading">Caricamento del tour…</span></p>
     <ol class="stops" id="list"></ol>
     <div class="start">
       <button class="primary" id="go">Inizia il tour</button>
-      <button id="reset">Azzera progresso</button>
+      <button id="reset" data-i="reset">Azzera progresso</button>
     </div>
   </div>
 </main>
 
 <main id="stop" hidden>
   <div class="bar">
-    <div class="wrap"><button class="back" id="toList" aria-label="Torna all'elenco">← Elenco</button><span id="pos"></span><span style="flex:0 0 60px"></span></div>
+    <div class="wrap"><button class="back" id="toList" data-il="backList" aria-label="Torna all'elenco"><span data-i="list">← Elenco</span></button><span id="pos"></span><span style="flex:0 0 60px"></span></div>
     <div class="prog"><i id="progStop" style="width:0"></i></div>
   </div>
   <div class="hero" id="hero"></div>
@@ -111,163 +113,26 @@ ol.stops:before{content:"";position:absolute;left:23px;top:24px;bottom:24px;widt
     <p class="room" id="room"></p>
     <h2 id="sTitle" tabindex="-1"></h2>
     <div id="sBody"></div>
-    <label class="visited"><input type="checkbox" id="seen"> Ho visto questa tappa</label>
+    <label class="visited"><input type="checkbox" id="seen"> <span data-i="seen">Ho visto questa tappa</span></label>
   </article>
   <div class="nav"><div class="wrap">
-    <button id="prev">← Precedente</button>
+    <button id="prev" data-i="prev">← Precedente</button>
     <button class="primary" id="next">Successiva →</button>
   </div></div>
 </main>
 
 <main id="fine" hidden>
   <header><div class="wrap end">
-    <p class="meta" style="justify-content:center"><b>Tour completato</b></p>
-    <h2>Grazie della visita</h2>
+    <p class="meta" style="justify-content:center"><b data-i="done">Tour completato</b></p>
+    <h2 data-i="thanks">Grazie della visita</h2>
     <p id="fineTxt" style="margin:0 auto 24px"></p>
   </div></header>
   <div class="wrap start" style="justify-content:center;margin-top:24px">
-    <button class="primary" id="again">Torna all'elenco</button>
+    <button class="primary" id="again" data-i="backList">Torna all'elenco</button>
   </div>
 </main>
 
 <script src="config.js"></script>
-<script>
-{
-const SAMPLE={museo:"",titolo:"Tour",intro:"",tappe:[{titolo:"Caricamento…"}]};
-const SEEN="tour-visti-v1";
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let T = SAMPLE;
-let seen = new Set(store.get(SEEN)||[]);
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const col=(c,i,d)=>/^#[0-9a-f]{3,8}$/i.test(c?.[i]||"")?c[i]:d;
-const sid=(s,i)=>"t"+(i+1)+"-"+String(s.titolo).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30);
-
-function art(s){
-  if(s.immagine&&/^(https:\/\/|data:image\/(png|jpe?g|gif|webp);)/i.test(s.immagine)) return `<img alt="${esc(s.titolo)}" src="${esc(s.immagine)}" loading="lazy" decoding="async" width="400" height="300">`;
-  const c=s.colori, k=s.disegno||"quadro";
-  const wall=`<rect width="400" height="300" fill="#5a1626"/><rect y="240" width="400" height="60" fill="#3d0e19"/><ellipse cx="200" cy="40" rx="140" ry="60" fill="#ffffff" opacity=".07"/>`;
-  if(k==="vaso"){const a=col(c,0,"#c2662d"),b=col(c,1,"#1c1410");
-    return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${wall}
-    <rect x="130" y="236" width="140" height="64" fill="#e9e3d8"/><rect x="130" y="236" width="140" height="8" fill="#fff"/>
-    <ellipse cx="200" cy="236" rx="48" ry="7" fill="#000" opacity=".3"/>
-    <path d="M178 70h44v14c0 10 36 26 38 70s-24 72-38 82h-44c-14-10-40-38-38-82s38-60 38-70z" fill="${a}"/>
-    <path d="M200 70h22v14c0 10 36 26 38 70s-24 72-38 82h-22z" fill="#000" opacity=".16"/>
-    <path d="M150 140h100v34H150z" fill="${b}" opacity=".85"/><circle cx="185" cy="157" r="9" fill="${a}"/><circle cx="215" cy="157" r="9" fill="${a}"/>
-    <path d="M178 84c-14 2-24 14-20 34M222 84c14 2 24 14 20 34" stroke="${b}" stroke-width="7" fill="none"/>
-    <path d="M170 98c4-6 10-8 14-8" stroke="#fff" stroke-width="5" fill="none" opacity=".4" stroke-linecap="round"/></svg>`}
-  if(k==="statua"){const a=col(c,0,"#eeeae2"),b=col(c,1,"#a39c90");
-    return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${wall}
-    <rect x="150" y="200" width="100" height="100" fill="#cfc8bb"/><rect x="150" y="200" width="100" height="10" fill="#e6e0d4"/><rect x="200" y="210" width="50" height="90" fill="#000" opacity=".12"/>
-    <path d="M168 200c0-22 12-34 32-36s32 14 32 36z" fill="${a}"/>
-    <ellipse cx="200" cy="112" rx="34" ry="44" fill="${a}"/><path d="M200 68a34 44 0 0 1 0 88z" fill="${b}" opacity=".55"/>
-    <rect x="188" y="148" width="24" height="22" fill="${a}"/><rect x="200" y="148" width="12" height="22" fill="${b}" opacity=".55"/>
-    <path d="M168 96c4-30 60-36 66 0-14-12-50-14-66 0z" fill="${b}" opacity=".7"/>
-    <path d="M190 120l-4 14h10M178 108h10M210 108h10" stroke="${b}" stroke-width="3" fill="none"/></svg>`}
-  const a=col(c,0,"#2b3a2f"),b=col(c,1,"#c99a6b"),d=col(c,2,"#7a1f2b");
-  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${wall}
-  <rect x="96" y="36" width="208" height="214" fill="#c8a24f"/><rect x="96" y="36" width="208" height="6" fill="#f0d68f"/><rect x="108" y="48" width="184" height="190" fill="#8a6a28"/>
-  <rect x="114" y="54" width="172" height="178" fill="${a}"/>
-  ${c&&c.length>2&&/ritratto|gentil|donna|uomo/i.test(s.titolo)
-   ?`<path d="M150 232c0-40 20-62 50-62s50 22 50 62z" fill="${d}"/><ellipse cx="200" cy="128" rx="26" ry="32" fill="${b}"/><path d="M174 120c0-30 52-30 52 0-6-14-46-14-52 0z" fill="#2a1a12"/><circle cx="190" cy="188" r="3" fill="#fff"/><circle cx="200" cy="191" r="3" fill="#fff"/><circle cx="210" cy="188" r="3" fill="#fff"/><rect x="176" y="208" width="48" height="16" fill="#efe6d2"/>`
-   :`<rect x="114" y="54" width="172" height="90" fill="${a}"/><path d="M114 150l40-40 30 26 36-46 66 62v20H114z" fill="${a}" opacity=".6"/><path d="M114 170c50-14 120-14 172 0v62H114z" fill="${b}"/><path d="M150 232c20-30 60-50 136-52v14c-60 4-96 18-110 38z" fill="${d}"/><circle cx="250" cy="86" r="12" fill="#fff" opacity=".7"/>`}
-  <rect x="114" y="54" width="172" height="178" fill="#000" opacity=".06"/>
-  <rect x="170" y="262" width="60" height="12" fill="#eadfca"/></svg>`;
-}
-
-function credit(c){if(!c||typeof c!=="object")return"";
-  const ref=[c.autore&&esc(c.autore),c.opera&&`<i>${esc(c.opera)}</i>`,c.editore&&esc(c.editore),c.anno&&esc(c.anno),c.pagina&&"p. "+esc(c.pagina)].filter(Boolean).join(", ");
-  return `<p class="credit"><b>${esc(c.tipo||"Immagine")}:</b> ${ref}${c.licenza?`<span class="lic">${esc(c.licenza)}</span>`:""}${c.nota?`<br>${esc(c.nota)}`:""}</p>`}
-function minutes(){return T.tappe.reduce((n,s)=>n+(+s.durata||0),0)}
-function prog(){const p=Math.round(T.tappe.filter((s,i)=>seen.has(sid(s,i))).length/T.tappe.length*100);$("progHome").style.width=$("progStop").style.width=p+"%";return p}
-
-function renderHome(){
-  $("museo").textContent=T.museo||"";
-  $("titolo").textContent=T.titolo||"Tour";
-  $("intro").textContent=T.intro||"";
-  const done=T.tappe.filter((s,i)=>seen.has(sid(s,i))).length;
-  $("meta").innerHTML=`<span><b>${T.tappe.length}</b> tappe</span>${minutes()?`<span>circa <b>${minutes()}</b> minuti</span>`:""}<span><b>${done}</b> viste</span>`;
-  $("list").innerHTML=T.tappe.map((s,i)=>`<li class="${seen.has(sid(s,i))?"done":""}"><a href="#${sid(s,i)}">
-    <span class="num">${i+1}</span><span><h3>${esc(s.titolo)}</h3><small>${esc(s.sala||"")}${s.durata?" · "+esc(s.durata)+" min":""}</small></span>
-    <span class="thumb">${art(s)}</span></a></li>`).join("");
-  const firstOpen=T.tappe.findIndex((s,i)=>!seen.has(sid(s,i)));
-  $("go").textContent=done===0?"Inizia il tour":firstOpen<0?"Rivedi dalla prima tappa":"Riprendi dalla tappa "+(firstOpen+1);
-  prog();
-}
-
-let cur=0;
-function renderStop(i){
-  cur=i;const s=T.tappe[i],n=T.tappe.length;
-  $("pos").textContent=`Tappa ${i+1} di ${n}`;
-  $("hero").innerHTML=art(s);
-  $("room").textContent=[s.sala,s.durata?s.durata+" min":""].filter(Boolean).join(" · ");
-  $("sTitle").textContent=s.titolo;
-  $("sBody").innerHTML=String(s.descrizione||"").split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("")
-    +(s.curiosita?`<div class="note"><b>Lo sapevi?</b>${esc(s.curiosita)}</div>`:"")+credit(s.credito);
-  $("seen").checked=seen.has(sid(s,i));
-  $("prev").disabled=i===0;
-  $("next").textContent=i===n-1?"Termina il tour →":"Successiva →";
-  prog();
-}
-
-function show(view){for(const v of ["home","stop","fine"])$(v).hidden=v!==view;window.scrollTo(0,0)}
-function route(){
-  let h=location.hash.slice(1);
-  if(/^p-[0-9a-f]{8}$/.test(h)){const k=T.tappe.findIndex(s=>String(s.id||"").startsWith(h.slice(2)));if(k>=0){h=sid(T.tappe[k],k);history.replaceState(null,"","#"+h)}}
-  if(h==="fine"){ $("fineTxt").textContent=`Hai visto ${T.tappe.filter((s,i)=>seen.has(sid(s,i))).length} tappe su ${T.tappe.length}.`; show("fine"); return }
-  const i=T.tappe.findIndex((s,k)=>sid(s,k)===h);
-  if(i>=0){renderStop(i);show("stop");$("sTitle").focus({preventScroll:true})} else {renderHome();show("home")}
-}
-function go(i){location.hash=i>=T.tappe.length?"fine":sid(T.tappe[i],i)}
-function mark(i,v){const k=sid(T.tappe[i],i);v?seen.add(k):seen.delete(k);store.set(SEEN,[...seen])}
-
-$("go").onclick=()=>{const f=T.tappe.findIndex((s,i)=>!seen.has(sid(s,i)));go(f<0?0:f)};
-$("reset").onclick=()=>{seen.clear();store.set(SEEN,[]);renderHome()};
-$("toList").onclick=()=>{location.hash="elenco"};
-$("again").onclick=()=>{location.hash="elenco"};
-$("prev").onclick=()=>go(cur-1);
-$("next").onclick=()=>{mark(cur,true);go(cur+1)};
-$("seen").onchange=e=>{mark(cur,e.target.checked);prog()};
-document.addEventListener("keydown",e=>{if($("stop").hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;
-  if(e.key==="ArrowRight")$("next").click();if(e.key==="ArrowLeft"&&cur>0)go(cur-1);if(e.key==="Escape")location.hash="elenco"});
-let sx=null;
-$("stop").addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
-$("stop").addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>80){dx<0?$("next").click():cur>0&&go(cur-1)}});
-
-const C=window.TOUR_CONFIG||{};
-async function load(){
-  const slug=new URLSearchParams(location.search).get("tour")||C.tour||"battaglia-del-solstizio";
-  slugNow=slug;
-  if(!C.url||!C.anonKey)throw new Error("Supabase non configurato")
-  const q=`${C.url}/rest/v1/tours?slug=eq.${encodeURIComponent(slug)}&select=museo,titolo,intro,tappe(*)&tappe.order=ordine`;
-  const r=await fetch(q,{headers:{apikey:C.anonKey}});
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  const [t]=await r.json();
-  if(!t||!t.tappe?.length)throw new Error("tour non trovato")
-  const img=p=>p?`${C.url}/storage/v1/object/public/tour-immagini/${p.split("/").map(encodeURIComponent).join("/")}`:"";
-  T={museo:t.museo,titolo:t.titolo,intro:t.intro,tappe:t.tappe.map(x=>({id:x.id,titolo:x.titolo,sala:x.sala,durata:x.durata_min,descrizione:x.descrizione,curiosita:x.curiosita,
-    disegno:x.disegno,colori:x.colori,immagine:img(x.immagine_path),
-    credito:x.credito_tipo||x.credito_autore||x.credito_licenza?{tipo:x.credito_tipo,autore:x.credito_autore,opera:x.credito_opera,editore:x.credito_editore,anno:x.credito_anno,pagina:x.credito_pagina,licenza:x.credito_licenza,nota:x.credito_nota}:null}))};
-  document.title=T.titolo;
-  $("status").hidden=true;
-}
-/* statistiche anonime: nessun cookie, nessun dato personale; un id casuale vale solo per questa scheda */
-const SID=(()=>{const n=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-  try{let v=sessionStorage.getItem("tour-sessione");if(!v){v=n();sessionStorage.setItem("tour-sessione",v)}return v}catch(e){return n()}})();
-const DEV=matchMedia("(pointer:coarse)").matches?(Math.min(screen.width,screen.height)>=700?"tablet":"mobile"):"desktop";
-let slugNow="",vw=null;
-const scrollPct=()=>{const h=document.documentElement.scrollHeight-innerHeight;return h<=0?100:Math.min(100,Math.max(0,Math.round(scrollY/h*100)))};
-function send(row){try{fetch(C.url+"/rest/v1/visite",{method:"POST",keepalive:true,headers:{apikey:C.anonKey,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).catch(()=>{})}catch(e){}}
-function flush(){if(!vw)return;const ms=vw.acc+(vw.t0?Date.now()-vw.t0:0),d=Math.min(7200,Math.round(ms/1000));
-  if(d>=1&&!vw.sent){send({sessione:SID,tour_slug:slugNow,vista:vw.vista,tappa:vw.tappa,durata_sec:d,scroll_pct:vw.sc,dispositivo:DEV});vw.sent=true}}
-function track(){flush();const h=location.hash.slice(1),i=T.tappe.findIndex((s,k)=>sid(s,k)===h);
-  vw={vista:h==="fine"?"fine":i>=0?"tappa":"elenco",tappa:i>=0?i+1:null,t0:Date.now(),acc:0,sc:scrollPct(),sent:false}}
-addEventListener("scroll",()=>{if(vw)vw.sc=Math.max(vw.sc,scrollPct())},{passive:true});
-document.addEventListener("visibilitychange",()=>{if(!vw)return;if(document.hidden){vw.acc+=vw.t0?Date.now()-vw.t0:0;vw.t0=null;flush()}else if(vw.sent){const v=vw;track();vw.vista=v.vista;vw.tappa=v.tappa}else vw.t0=Date.now()});
-addEventListener("pagehide",()=>{if(vw){vw.acc+=vw.t0?Date.now()-vw.t0:0;vw.t0=null}flush()});
-const go2=()=>{route();track()};
-load().then(()=>{go2();window.addEventListener("hashchange",go2)}).catch(e=>{$("status").innerHTML=`Impossibile caricare il tour (${esc(e.message)}). <button type="button" id="retry">Riprova</button>`;$("retry").onclick=()=>location.reload()});
-}
-</script>
+<script src="app.js"></script>
 </body>
 </html>

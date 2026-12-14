@@ -49,6 +49,8 @@ ol li.on button.pick{background:var(--card);font-weight:700}
 .pic{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .pic img{width:160px;height:120px;object-fit:cover;border-radius:8px;background:var(--card);border:1px solid var(--line)}
 .login{max-width:420px;margin:40px auto}
+details{border-top:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);max-width:420px}
@@ -110,6 +112,9 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
           </div>
           <label for="t_titolo">Titolo</label><input id="t_titolo" required>
           <label for="t_intro">Introduzione</label><textarea id="t_intro" style="min-height:80px"></textarea>
+          <label for="t_langs">Lingue aggiuntive</label><input id="t_langs" placeholder="en, de, fr">
+          <p class="hint">Codici di due lettere separati da virgola (en inglese, de tedesco, fr francese, es spagnolo…). La lingua principale è l'italiano. Le parti non tradotte restano in italiano.</p>
+          <div id="t_tr"></div>
           <label><input type="checkbox" id="t_pub">Pubblicato (visibile ai visitatori)</label>
           <div class="row"><button class="primary" type="submit">Salva tour</button><button type="button" class="danger" id="delTour">Elimina tour</button></div>
         </form>
@@ -142,6 +147,11 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
             </div>
           </fieldset>
 
+          <fieldset id="s_trf" hidden>
+            <legend>Traduzioni</legend>
+            <div id="s_tr"></div>
+          </fieldset>
+
           <fieldset>
             <legend>Fonte e diritti dell'immagine</legend>
             <div class="two">
@@ -172,158 +182,6 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
 <script src="config.js"></script>
 <script src="turnstile.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
-<script>
-{
-const C=window.TOUR_CONFIG, sb=window.supabase.createClient(C.url,C.anonKey);
-const BUCKET="tour-immagini";
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2600)};
-const fail=(e)=>{toast("Errore: "+(e?.message||e));console.error(e)};
-const ask=t=>new Promise(r=>{$("dlgTxt").textContent=t;const d=$("dlg");d.showModal();$("dlgOk").onclick=()=>{d.close();r(true)};$("dlgNo").onclick=()=>{d.close();r(false)}});
-const pubUrl=p=>p?sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl:"";
-const nul=v=>{v=String(v??"").trim();return v===""?null:v};
-
-let tours=[],tour=null,stops=[],stop=null,pendingFile=null,removeImg=false;
-
-function view(v){for(const k of ["vLogin","vNo","vApp"])$(k).hidden=k!==v;$("out").hidden=v==="vLogin"}
-
-async function session(s){
-  if(!s){$("who").textContent="";view("vLogin");return}
-  $("who").textContent=s.user.email;
-  const {data,error}=await sb.from("admins").select("attivo").eq("user_id",s.user.id).maybeSingle();
-  if(error)return fail(error);
-  if(!data?.attivo){view("vNo");return}
-  view("vApp");await loadTours();
-}
-
-async function loadTours(keep){
-  const {data,error}=await sb.from("tours").select("*").order("created_at");
-  if(error)return fail(error);
-  tours=data;
-  $("tourSel").innerHTML=tours.map(t=>`<option value="${esc(t.id)}">${esc(t.titolo)}${t.pubblicato?"":" (bozza)"}</option>`).join("");
-  const id=keep||tour?.id||tours[0]?.id;
-  if(id){$("tourSel").value=id;await pickTour(id)}else{tour=null;fillTour();stops=[];renderStops()}
-}
-
-function fillTour(){
-  const t=tour||{};
-  $("t_museo").value=t.museo||"";$("t_slug").value=t.slug||"";$("t_titolo").value=t.titolo||"";$("t_intro").value=t.intro||"";$("t_pub").checked=!!t.pubblicato;
-  $("t_link").textContent=t.slug?location.href.replace(/admin\.html.*$/,"")+"?tour="+t.slug:"—";
-  $("delTour").hidden=!t.id;
-}
-
-async function pickTour(id){
-  tour=tours.find(t=>t.id===id)||null;fillTour();stop=null;$("fStop").hidden=true;await loadStops();
-}
-
-async function loadStops(selId){
-  if(!tour?.id){stops=[];renderStops();return}
-  const {data,error}=await sb.from("tappe").select("*").eq("tour_id",tour.id).order("ordine");
-  if(error)return fail(error);
-  stops=data;renderStops();
-  if(selId)pickStop(selId);
-}
-
-function renderStops(){
-  $("stops").innerHTML=stops.map((s,i)=>`<li class="${stop?.id===s.id?"on":""}">
-    <button type="button" class="pick" data-id="${esc(s.id)}"><span class="n">${i+1}</span>${esc(s.titolo)}${s.immagine_path&&!s.credito_licenza?' <span class="warn" title="Foto senza licenza">!</span>':""}</button>
-    <button type="button" class="small" data-up="${i}" aria-label="Sposta su" ${i===0?"disabled":""}>↑</button>
-    <button type="button" class="small" data-down="${i}" aria-label="Sposta giù" ${i===stops.length-1?"disabled":""}>↓</button></li>`).join("")||`<li class="hint">Nessuna tappa: aggiungi la prima.</li>`;
-  $("addStop").disabled=!tour?.id;
-}
-
-const F={titolo:"s_titolo",sala:"s_sala",durata_min:"s_durata",descrizione:"s_descr",curiosita:"s_curio",disegno:"s_dis",
-  credito_tipo:"c_tipo",credito_licenza:"c_lic",credito_autore:"c_autore",credito_opera:"c_opera",credito_editore:"c_editore",credito_anno:"c_anno",credito_pagina:"c_pagina",credito_nota:"c_nota"};
-
-let dirty=false;
-$("fStop").addEventListener("input",()=>{dirty=true});
-addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
-function pickStop(id){
-  if(dirty&&stop&&stop.id!==id&&!confirm("Ci sono modifiche non salvate a questa tappa. Vuoi abbandonarle?"))return;
-  dirty=false;
-  stop=stops.find(s=>s.id===id)||null;if(!stop)return;
-  pendingFile=null;removeImg=false;$("s_file").value="";
-  for(const [k,el] of Object.entries(F))$(el).value=stop[k]??(k==="disegno"?"quadro":"");
-  $("s_col").value=(stop.colori||[]).join(", ");
-  $("s_head").textContent=`Tappa ${stops.indexOf(stop)+1}`;
-  showImg(pubUrl(stop.immagine_path));
-  $("fStop").hidden=false;renderStops();licCheck();
-}
-function showImg(src){$("s_img").hidden=!src;if(src)$("s_img").src=src;$("s_rmimg").hidden=!src}
-function licCheck(){const has=!$("s_img").hidden;$("licWarn").hidden=!(has&&!$("c_lic").value.trim())}
-
-/* eventi */
-$("fLogin").onsubmit=async e=>{e.preventDefault();$("loginMsg").textContent="Accesso in corso…";
-  if(captcha.on&&!captcha.get()){$("loginMsg").textContent="Completa prima la verifica di sicurezza.";return}
-  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value,options:{captchaToken:captcha.get()||undefined}});captcha.reset();
-  $("loginMsg").textContent=error?"Email o password non corrette.":"";if(!error)sb.rpc("segna_accesso").then(()=>{});};
-$("out").onclick=()=>sb.auth.signOut();
-$("tourSel").onchange=e=>pickTour(e.target.value);
-$("newTour").onclick=()=>{tour=null;fillTour();stops=[];stop=null;$("fStop").hidden=true;renderStops();$("t_museo").focus()};
-$("t_slug").oninput=()=>{$("t_slug").value=$("t_slug").value.toLowerCase().replace(/[^a-z0-9-]/g,"-")};
-
-$("fTour").onsubmit=async e=>{e.preventDefault();
-  const row={museo:$("t_museo").value.trim(),slug:$("t_slug").value.trim(),titolo:$("t_titolo").value.trim(),intro:nul($("t_intro").value),pubblicato:$("t_pub").checked};
-  const q=tour?.id?sb.from("tours").update(row).eq("id",tour.id).select().single():sb.from("tours").insert(row).select().single();
-  const {data,error}=await q;if(error)return fail(error.code==="23505"?"indirizzo breve già usato da un altro tour":error);
-  toast("Tour salvato");await loadTours(data.id);
-};
-$("delTour").onclick=async()=>{if(!tour?.id||!await ask(`Eliminare il tour "${tour.titolo}" con tutte le sue tappe e le loro foto?`))return;
-  const paths=(await sb.from("tappe").select("immagine_path").eq("tour_id",tour.id)).data?.map(x=>x.immagine_path).filter(Boolean)||[];
-  const {error}=await sb.from("tours").delete().eq("id",tour.id);if(error)return fail(error);
-  if(paths.length)await sb.storage.from(BUCKET).remove(paths);tour=null;toast("Tour eliminato");await loadTours()};
-
-$("stops").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.id)return pickStop(b.dataset.id);
-  const i=+(b.dataset.up??b.dataset.down),j=b.dataset.up!=null?i-1:i+1;
-  const {error}=await sb.rpc("scambia_tappe",{a:stops[i].id,b:stops[j].id});if(error)return fail(error);
-  await loadStops(stop?.id);
-};
-$("addStop").onclick=async()=>{
-  const ordine=(stops.at(-1)?.ordine||0)+1;
-  const {data,error}=await sb.from("tappe").insert({tour_id:tour.id,ordine,titolo:"Nuova tappa",disegno:"quadro"}).select().single();
-  if(error)return fail(error);await loadStops(data.id);$("s_titolo").select();
-};
-
-async function shrink(f,max=1600){
-  try{const bmp=await createImageBitmap(f);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
-    if(k===1&&f.size<600*1024)return f;
-    const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
-    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-    const b=await new Promise(r=>c.toBlob(r,"image/webp",.85));
-    return b&&b.size<f.size?new File([b],"foto.webp",{type:"image/webp"}):f}catch(e){return f}}
-$("s_file").onchange=async e=>{let f=e.target.files[0];if(!f)return;
-  f=await shrink(f);
-  if(f.size>5*1024*1024){toast("La foto supera i 5 MB anche dopo la riduzione");e.target.value="";return}
-  pendingFile=f;removeImg=false;showImg(URL.createObjectURL(f));licCheck()};
-$("s_rmimg").onclick=()=>{pendingFile=null;removeImg=true;$("s_file").value="";showImg("");licCheck()};
-$("c_lic").oninput=licCheck;
-
-$("fStop").onsubmit=async e=>{e.preventDefault();if(!stop)return;
-  const row={};for(const [k,el] of Object.entries(F))row[k]=nul($(el).value);
-  row.durata_min=row.durata_min==null?null:Math.max(0,parseInt(row.durata_min,10)||0);
-  const cols=$("s_col").value.split(/[,\s]+/).filter(c=>/^#[0-9a-f]{3,8}$/i.test(c));row.colori=cols.length?cols:null;
-  const old=stop.immagine_path;
-  if(pendingFile){
-    const ext=({"image/png":"png","image/webp":"webp"})[pendingFile.type]||"jpg";
-    const path=`${tour.slug}/${stop.id}-${Date.now()}.${ext}`;
-    const {error}=await sb.storage.from(BUCKET).upload(path,pendingFile,{contentType:pendingFile.type,upsert:false});
-    if(error)return fail(error);row.immagine_path=path;
-  }else if(removeImg)row.immagine_path=null;
-  const {error}=await sb.from("tappe").update(row).eq("id",stop.id);if(error)return fail(error);
-  if(old&&row.immagine_path!==undefined&&old!==row.immagine_path)await sb.storage.from(BUCKET).remove([old]);
-  dirty=false;toast("Tappa salvata");await loadStops(stop.id);
-};
-$("delStop").onclick=async()=>{if(!stop||!await ask(`Eliminare la tappa "${stop.titolo}"?`))return;
-  const {error}=await sb.from("tappe").delete().eq("id",stop.id);if(error)return fail(error);
-  if(stop.immagine_path)await sb.storage.from(BUCKET).remove([stop.immagine_path]);
-  stop=null;$("fStop").hidden=true;toast("Tappa eliminata");await loadStops();
-};
-
-captcha.mount($("cf"));
-sb.auth.onAuthStateChange((ev,s)=>{if(ev==="INITIAL_SESSION"||ev==="SIGNED_IN"||ev==="SIGNED_OUT")setTimeout(()=>session(s),0)});
-}
-</script>
+<script src="admin.js"></script>
 </body>
 </html>

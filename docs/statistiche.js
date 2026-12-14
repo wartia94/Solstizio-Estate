@@ -1,0 +1,59 @@
+{
+const C=window.TOUR_CONFIG, sb=window.supabase.createClient(C.url,C.anonKey);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dur=s=>{s=Math.round(+s||0);if(s<60)return s+" s";const m=Math.floor(s/60);if(m<60)return m+" min "+(s%60?s%60+" s":"");return Math.floor(m/60)+" h "+(m%60)+" min"};
+const num=n=>new Intl.NumberFormat("it-IT").format(+n||0);
+const dt=d=>d?new Date(d).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"}):"mai";
+let titles={};
+
+function view(v){for(const k of ["vLogin","vNo","vApp"])$(k).hidden=k!==v;$("out").hidden=v==="vLogin"}
+function bars(el,rows,cls=""){
+  const max=Math.max(1,...rows.map(r=>r.v));
+  $(el).innerHTML=rows.length?rows.map(r=>`<div class="bar"><span>${esc(r.k)}</span><i class="${cls}" style="width:${(r.v/max*100).toFixed(1)}%"></i><span>${esc(r.t)}</span></div>`).join(""):`<p class="empty">Nessun dato nel periodo.</p>`;
+}
+
+async function load(){
+  const {data:s,error}=await sb.rpc("statistiche",{giorni:+$("per").value});
+  if(error){$("kpi").innerHTML=`<div>Errore: ${esc(error.message)}</div>`;return}
+  $("kpi").innerHTML=[[num(s.sessioni),"visite"],[num(s.pagine),"pagine viste"],[dur(s.durata_media_sec),"durata media di una visita"],
+    [dur(s.tempo_totale_sec),"tempo totale sul sito"],[String(s.pagine_per_sessione).replace(".",","),"pagine per visita"],[s.completamento_pct+"%","visite che finiscono il tour"]]
+    .map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
+  bars("days",s.per_giorno.map(g=>({k:new Date(g.giorno+"T12:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"}),v:g.sessioni,t:`${g.sessioni} · ${dur(g.tempo_sec)}`})));
+  const name=(t,n)=>titles[t]?.[n]||`Tappa ${n}`;
+  const multi=new Set(s.per_tappa.map(p=>p.tour)).size>1;
+  bars("stops",s.per_tappa.map(p=>({k:`${p.tappa}. ${name(p.tour,p.tappa)}`,v:p.tempo_medio_sec,t:dur(p.tempo_medio_sec)})),"g");
+  $("tab").innerHTML=s.per_tappa.length?`<thead><tr>${multi?"<th>Tour</th>":""}<th>Tappa</th><th>Viste</th><th>Tempo medio</th><th>Scorrimento medio</th></tr></thead><tbody>`+
+    s.per_tappa.map(p=>`<tr>${multi?`<td>${esc(p.tour)}</td>`:""}<td>${esc(p.tappa+". "+name(p.tour,p.tappa))}</td><td class="n">${num(p.viste)}</td><td class="n">${esc(dur(p.tempo_medio_sec))}</td><td class="n">${esc(p.scroll_medio)}%</td></tr>`).join("")+"</tbody>":`<tr><td class="empty">Nessuna tappa vista nel periodo.</td></tr>`;
+  const lab={mobile:"Telefono",tablet:"Tablet",desktop:"Computer"};
+  bars("dev",Object.entries(s.dispositivi).map(([k,v])=>({k:lab[k]||"Altro",v,t:num(v)})));
+}
+
+async function loadMeta(){
+  const [{data:tp},{data:ad}]=await Promise.all([
+    sb.from("tappe").select("ordine,titolo,tours(slug)").order("ordine"),
+    sb.from("admins").select("nome,email,attivo,ultimo_accesso").order("created_at")]);
+  titles={};const byTour={};
+  for(const t of tp||[]){const sl=t.tours?.slug;(byTour[sl]=byTour[sl]||[]).push(t)}
+  for(const [sl,arr] of Object.entries(byTour))titles[sl]=Object.fromEntries(arr.map((t,i)=>[i+1,t.titolo]));
+  $("adm").innerHTML=`<thead><tr><th>Nome</th><th>Email</th><th>Ultimo accesso</th><th>Stato</th></tr></thead><tbody>`+
+    (ad||[]).map(a=>`<tr><td>${esc(a.nome||"—")}</td><td>${esc(a.email)}</td><td>${esc(dt(a.ultimo_accesso))}</td><td>${a.attivo?"Attivo":"Disattivato"}</td></tr>`).join("")+"</tbody>";
+}
+
+async function session(s){
+  if(!s){$("who").textContent="";view("vLogin");return}
+  $("who").textContent=s.user.email;
+  const {data}=await sb.from("admins").select("attivo").eq("user_id",s.user.id).maybeSingle();
+  if(!data?.attivo){view("vNo");return}
+  view("vApp");await loadMeta();await load();
+}
+
+$("fLogin").onsubmit=async e=>{e.preventDefault();$("loginMsg").textContent="Accesso in corso…";
+  if(captcha.on&&!captcha.get()){$("loginMsg").textContent="Completa prima la verifica di sicurezza.";return}
+  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value,options:{captchaToken:captcha.get()||undefined}});captcha.reset();
+  if(error)$("loginMsg").textContent="Email o password non corrette.";else sb.rpc("segna_accesso").then(()=>{});};
+$("out").onclick=()=>sb.auth.signOut();
+$("per").onchange=load;
+captcha.mount($("cf"));
+sb.auth.onAuthStateChange((ev,s)=>{if(ev==="INITIAL_SESSION"||ev==="SIGNED_IN"||ev==="SIGNED_OUT")setTimeout(()=>session(s),0)});
+}

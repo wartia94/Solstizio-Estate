@@ -33,6 +33,20 @@ Il link di ogni tappa usa il suo codice interno, quindi resta valido anche se ca
 3. Supabase → Authentication → Attack Protection → *Enable Captcha protection* → provider Turnstile, incolla la **Secret Key**.
 Fai i passi 2 e 3 insieme: se il captcha è attivo su Supabase ma manca la chiave nel sito, il login non funziona.
 
+## Lingue
+Nella gestione, "Lingue aggiuntive" del tour (es. `en, de`) apre i campi di traduzione per tour e tappe.
+Il sito sceglie la lingua del telefono se disponibile, altrimenti l'italiano; il visitatore la cambia dal menu in alto.
+Pulsanti e messaggi del sito sono già tradotti in italiano, inglese, tedesco e francese (`docs/app.js`, oggetto `L`).
+Link diretto a una lingua: `?tour=slug&lang=en`.
+
+## Offline
+`docs/sw.js` salva il sito, i testi del tour e le foto alla prima visita: il tour resta consultabile senza connessione.
+Dopo una modifica importante al codice, aumenta la versione `V` in `sw.js`.
+
+## Sicurezza
+`docs/_headers` imposta la Content Security Policy: il sito esegue solo codice proprio e delle librerie su cdn.jsdelivr.net
+(controllate con impronta SRI) e di Cloudflare Turnstile. Se aggiungi un servizio esterno, va aggiunto lì.
+
 ## Statistiche
 `/statistiche.html` (solo admin): visite, pagine viste, durata media, tempo totale, completamento del tour,
 tempo medio e scorrimento per tappa, dispositivi. I dati sono anonimi: nessun cookie, un id casuale per scheda del browser.
