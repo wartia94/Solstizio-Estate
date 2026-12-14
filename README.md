@@ -7,7 +7,22 @@ descrizione, curiosità e credito dell'immagine (fonte e licenza), navigazione a
 - `supabase/migrations/` – tabelle `tours` e `tappe`, regole RLS, bucket `tour-immagini`
 - `supabase/seed.sql` – tour di esempio (contenuti inventati)
 
-## Aggiungere o modificare contenuti
+## Gestione dei contenuti (admin)
+Apri `/admin.html` sul sito ed entra con un account admin. Da lì crei tour, aggiungi e riordini le tappe,
+carichi le foto e compili fonte e licenza di ogni immagine. I visitatori restano sempre in sola lettura.
+
+### Aggiungere un admin
+1. Supabase → Authentication → Users → **Add user** → *Create new user*: email e password, spunta *Auto Confirm User*.
+2. Supabase → SQL Editor, esegui (cambiando l'email):
+   ```sql
+   insert into public.admins (user_id, email)
+   select id, email from auth.users where email = 'nome@esempio.it';
+   ```
+Per togliere un admin: `delete from public.admins where email = 'nome@esempio.it';`
+
+Consigliato: Authentication → Sign In / Providers → disattiva *Allow new users to sign up*, così gli account li crei solo tu.
+
+## Modificare i contenuti dal pannello Supabase (alternativa)
 1. Supabase → Table editor → `tours`: un tour per riga, `pubblicato = true` per renderlo visibile.
 2. `tappe`: una riga per tappa, `ordine` decide la sequenza. La descrizione va a capo per paragrafi.
 3. Foto: caricale in Storage → `tour-immagini` e scrivi il percorso in `immagine_path`.
