@@ -1,4 +1,4 @@
-# Solstizio-Estate · Tour guidato del museo
+# Battaglia del Solstizio · Tour guidato
 
 Webapp mobile per visite guidate: elenco di tappe numerate, scheda per ogni tappa con immagine,
 descrizione, curiosità e credito dell'immagine (fonte e licenza), navigazione avanti/indietro e progresso.

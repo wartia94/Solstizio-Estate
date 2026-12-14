@@ -3,5 +3,5 @@
 window.TOUR_CONFIG = {
   url: "https://kyevhlfioefoutemkqwl.supabase.co",
   anonKey: "sb_publishable_AhgwHzvzVjIjDwwyaOgL6g_ArC9DQtC",
-  tour: "esempio" // slug del tour mostrato di default (si può cambiare con ?tour=slug)
+  tour: "battaglia-del-solstizio" // slug del tour mostrato di default (si può cambiare con ?tour=slug)
 };

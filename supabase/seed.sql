@@ -1,7 +1,7 @@
 -- Tour di esempio (contenuti inventati)
 with t as (
   insert into public.tours (slug, museo, titolo, intro, pubblicato)
-  values ('esempio', 'Museo Civico di Esempio', 'I capolavori in un''ora',
+  values ('battaglia-del-solstizio', 'Museo Civico di Esempio', 'Battaglia del Solstizio',
           'Un percorso in sei tappe tra le sale principali. Segui i numeri, leggi la scheda di ogni opera e segna quelle che hai visto.', true)
   returning id
 )

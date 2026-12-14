@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tour guidato del museo</title>
+<title>Battaglia del Solstizio</title>
 <meta name="description" content="Webapp mobile per una visita guidata in un museo: il visitatore segue una sequenza di tappe numerate, apre la scheda di ciascuna con immagine e descrizione, va avanti e indietro e vede quante tappe ha completato. Pareti color vino, pagine bianche e numeri di sala in oro, come le didascalie di una galleria. I contenuti arrivano da un database Supabase. Ogni scheda mostra la fonte e la licenza dell'immagine, come una citazione bibliografica. Simile a un'audioguida o a una app di percorso museale.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Franklin:wght@400;500;700&display=swap" rel="stylesheet">
@@ -232,7 +232,7 @@ $("stop").addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedT
 
 const C=window.TOUR_CONFIG||{};
 async function load(){
-  const slug=new URLSearchParams(location.search).get("tour")||C.tour||"esempio";
+  const slug=new URLSearchParams(location.search).get("tour")||C.tour||"battaglia-del-solstizio";
   if(!C.url||!C.anonKey)throw new Error("Supabase non configurato")
   const q=`${C.url}/rest/v1/tours?slug=eq.${encodeURIComponent(slug)}&select=museo,titolo,intro,tappe(*)&tappe.order=ordine`;
   const r=await fetch(q,{headers:{apikey:C.anonKey}});
@@ -243,7 +243,7 @@ async function load(){
   T={museo:t.museo,titolo:t.titolo,intro:t.intro,tappe:t.tappe.map(x=>({titolo:x.titolo,sala:x.sala,durata:x.durata_min,descrizione:x.descrizione,curiosita:x.curiosita,
     disegno:x.disegno,colori:x.colori,immagine:img(x.immagine_path),
     credito:x.credito_tipo||x.credito_autore||x.credito_licenza?{tipo:x.credito_tipo,autore:x.credito_autore,opera:x.credito_opera,editore:x.credito_editore,anno:x.credito_anno,pagina:x.credito_pagina,licenza:x.credito_licenza,nota:x.credito_nota}:null}))};
-  document.title=T.titolo+" · "+T.museo;
+  document.title=T.titolo;
   $("status").hidden=true;
 }
 load().then(()=>{route();window.addEventListener("hashchange",route)}).catch(e=>{$("status").textContent="Impossibile caricare il tour ("+e.message+")."});
