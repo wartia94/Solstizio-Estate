@@ -18,6 +18,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+#sTitle:focus{outline:none}
 h1,h2{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
 button,input{font:inherit}
 button{cursor:pointer;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 18px}
@@ -108,7 +109,7 @@ ol.stops:before{content:"";position:absolute;left:23px;top:24px;bottom:24px;widt
   <div class="hero" id="hero"></div>
   <article class="wrap stop">
     <p class="room" id="room"></p>
-    <h2 id="sTitle"></h2>
+    <h2 id="sTitle" tabindex="-1"></h2>
     <div id="sBody"></div>
     <label class="visited"><input type="checkbox" id="seen"> Ho visto questa tappa</label>
   </article>
@@ -143,7 +144,7 @@ const col=(c,i,d)=>/^#[0-9a-f]{3,8}$/i.test(c?.[i]||"")?c[i]:d;
 const sid=(s,i)=>"t"+(i+1)+"-"+String(s.titolo).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30);
 
 function art(s){
-  if(s.immagine&&/^(https:\/\/|data:image\/(png|jpe?g|gif|webp);)/i.test(s.immagine)) return `<img alt="${esc(s.titolo)}" src="${esc(s.immagine)}" loading="lazy">`;
+  if(s.immagine&&/^(https:\/\/|data:image\/(png|jpe?g|gif|webp);)/i.test(s.immagine)) return `<img alt="${esc(s.titolo)}" src="${esc(s.immagine)}" loading="lazy" decoding="async" width="400" height="300">`;
   const c=s.colori, k=s.disegno||"quadro";
   const wall=`<rect width="400" height="300" fill="#5a1626"/><rect y="240" width="400" height="60" fill="#3d0e19"/><ellipse cx="200" cy="40" rx="140" ry="60" fill="#ffffff" opacity=".07"/>`;
   if(k==="vaso"){const a=col(c,0,"#c2662d"),b=col(c,1,"#1c1410");
@@ -215,7 +216,7 @@ function route(){
   if(/^p-[0-9a-f]{8}$/.test(h)){const k=T.tappe.findIndex(s=>String(s.id||"").startsWith(h.slice(2)));if(k>=0){h=sid(T.tappe[k],k);history.replaceState(null,"","#"+h)}}
   if(h==="fine"){ $("fineTxt").textContent=`Hai visto ${T.tappe.filter((s,i)=>seen.has(sid(s,i))).length} tappe su ${T.tappe.length}.`; show("fine"); return }
   const i=T.tappe.findIndex((s,k)=>sid(s,k)===h);
-  if(i>=0){renderStop(i);show("stop")} else {renderHome();show("home")}
+  if(i>=0){renderStop(i);show("stop");$("sTitle").focus({preventScroll:true})} else {renderHome();show("home")}
 }
 function go(i){location.hash=i>=T.tappe.length?"fine":sid(T.tappe[i],i)}
 function mark(i,v){const k=sid(T.tappe[i],i);v?seen.add(k):seen.delete(k);store.set(SEEN,[...seen])}
@@ -265,7 +266,7 @@ addEventListener("scroll",()=>{if(vw)vw.sc=Math.max(vw.sc,scrollPct())},{passive
 document.addEventListener("visibilitychange",()=>{if(!vw)return;if(document.hidden){vw.acc+=vw.t0?Date.now()-vw.t0:0;vw.t0=null;flush()}else if(vw.sent){const v=vw;track();vw.vista=v.vista;vw.tappa=v.tappa}else vw.t0=Date.now()});
 addEventListener("pagehide",()=>{if(vw){vw.acc+=vw.t0?Date.now()-vw.t0:0;vw.t0=null}flush()});
 const go2=()=>{route();track()};
-load().then(()=>{go2();window.addEventListener("hashchange",go2)}).catch(e=>{$("status").textContent="Impossibile caricare il tour ("+e.message+")."});
+load().then(()=>{go2();window.addEventListener("hashchange",go2)}).catch(e=>{$("status").innerHTML=`Impossibile caricare il tour (${esc(e.message)}). <button type="button" id="retry">Riprova</button>`;$("retry").onclick=()=>location.reload()});
 }
 </script>
 </body>
