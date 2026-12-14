@@ -1,4 +1,5 @@
 {
+if(!window.supabase){const m=document.getElementById("loginMsg");if(m)m.textContent="Impossibile caricare i componenti dell'area riservata: controlla la connessione e ricarica la pagina.";document.querySelectorAll("#fLogin button,#fLogin input").forEach(b=>b.disabled=true);throw new Error("supabase-js non caricato")}
 const C=window.TOUR_CONFIG, sb=window.supabase.createClient(C.url,C.anonKey);
 const BUCKET="tour-immagini";
 const $=id=>document.getElementById(id);
@@ -8,15 +9,30 @@ const fail=(e)=>{toast("Errore: "+(e?.message||e));console.error(e)};
 const ask=t=>new Promise(r=>{$("dlgTxt").textContent=t;const d=$("dlg");d.showModal();$("dlgOk").onclick=()=>{d.close();r(true)};$("dlgNo").onclick=()=>{d.close();r(false)}});
 const pubUrl=p=>p?sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl:"";
 const nul=v=>{v=String(v??"").trim();return v===""?null:v};
+/* un'operazione alla volta: niente doppi clic, doppi invii o salvataggi incrociati */
+let busy=false;
+const once=fn=>async(...a)=>{a[0]?.preventDefault?.();if(busy){toast("Attendi: operazione in corso…");return}busy=true;document.body.setAttribute("aria-busy","true");
+  try{return await fn(...a)}catch(e){fail(e?.message==="Failed to fetch"||e instanceof TypeError?"connessione assente o instabile, riprova":e)}
+  finally{busy=false;document.body.removeAttribute("aria-busy")}};
+/* le regole del database fanno fallire in silenzio (0 righe) le modifiche non permesse: lo rendiamo esplicito */
+const must=({data,error})=>{if(error)throw error;if(Array.isArray(data)&&!data.length)throw new Error("nessuna riga modificata: la sessione potrebbe essere scaduta o l'account disattivato. Esci e rientra.");return data};
+let tourDirty=false;
+const leaveOk=()=>!(dirty&&stop||tourDirty)||confirm("Ci sono modifiche non salvate. Vuoi abbandonarle?");
 
 let tours=[],tour=null,stops=[],stop=null,pendingFile=null,removeImg=false;
 
 function view(v){for(const k of ["vLogin","vNo","vApp"])$(k).hidden=k!==v;$("out").hidden=v==="vLogin"}
 
+let sesN=0,curUser=null;
 async function session(s){
-  if(!s){$("who").textContent="";view("vLogin");return}
+  /* Supabase riannuncia il login quando torni sulla scheda: se è lo stesso utente non ricaricare (perderesti le modifiche) */
+  if(s&&curUser===s.user.id&&!$("vApp").hidden)return;
+  curUser=s?.user?.id||null;
+  const n=++sesN;
+  if(!s){dirty=tourDirty=false;$("who").textContent="";view("vLogin");return}
   $("who").textContent=s.user.email;
   const {data,error}=await sb.from("admins").select("attivo").eq("user_id",s.user.id).maybeSingle();
+  if(n!==sesN)return;
   if(error)return fail(error);
   if(!data?.attivo){view("vNo");return}
   view("vApp");await loadTours();
@@ -25,7 +41,7 @@ async function session(s){
 async function loadTours(keep){
   const {data,error}=await sb.from("tours").select("*").order("created_at");
   if(error)return fail(error);
-  tours=data;
+  tours=data||[];
   $("tourSel").innerHTML=tours.map(t=>`<option value="${esc(t.id)}">${esc(t.titolo)}${t.pubblicato?"":" (bozza)"}</option>`).join("");
   const id=keep||tour?.id||tours[0]?.id;
   if(id){$("tourSel").value=id;await pickTour(id)}else{tour=null;fillTour();stops=[];renderStops()}
@@ -49,7 +65,7 @@ function renderStopTr(){
   $("s_tr").innerHTML=ls.map(l=>`<details><summary>${esc(lname(l))}${!tr[l]?.titolo&&!tr[l]?.descrizione?' <span class="warn">&nbsp;· da tradurre</span>':""}</summary>
     ${TF.map(([k,lab,a])=>trField(`st_${l}_${k}`,lab,tr[l]?.[k]??"",a)).join("")}</details>`).join("");
 }
-function fillTour(){
+function fillTour(){tourDirty=false;
   const t=tour||{};
   $("t_museo").value=t.museo||"";$("t_slug").value=t.slug||"";$("t_titolo").value=t.titolo||"";$("t_intro").value=t.intro||"";$("t_pub").checked=!!t.pubblicato;$("t_langs").value=(t.lingue_extra||[]).join(", ");$("t_tr").innerHTML="";renderTourTr();
   $("t_link").textContent=t.slug?location.href.replace(/admin\.html.*$/,"")+"?tour="+t.slug:"—";
@@ -57,14 +73,14 @@ function fillTour(){
 }
 
 async function pickTour(id){
-  tour=tours.find(t=>t.id===id)||null;fillTour();stop=null;$("fStop").hidden=true;await loadStops();
+  tour=tours.find(t=>t.id===id)||null;fillTour();stop=null;dirty=false;$("fStop").hidden=true;await loadStops();
 }
 
 async function loadStops(selId){
   if(!tour?.id){stops=[];renderStops();return}
   const {data,error}=await sb.from("tappe").select("*").eq("tour_id",tour.id).order("ordine");
   if(error)return fail(error);
-  stops=data;renderStops();
+  stops=data||[];renderStops();
   if(selId)pickStop(selId);
 }
 
@@ -81,7 +97,8 @@ const F={titolo:"s_titolo",sala:"s_sala",durata_min:"s_durata",descrizione:"s_de
 
 let dirty=false;
 $("fStop").addEventListener("input",()=>{dirty=true});
-addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+$("fTour").addEventListener("input",()=>{tourDirty=true});
+addEventListener("beforeunload",e=>{if(dirty&&stop||tourDirty){e.preventDefault();e.returnValue=""}});
 function pickStop(id){
   if(dirty&&stop&&stop.id!==id&&!confirm("Ci sono modifiche non salvate a questa tappa. Vuoi abbandonarle?"))return;
   dirty=false;
@@ -97,78 +114,89 @@ function showImg(src){$("s_img").hidden=!src;if(src)$("s_img").src=src;$("s_rmim
 function licCheck(){const has=!$("s_img").hidden;$("licWarn").hidden=!(has&&!$("c_lic").value.trim())}
 
 /* eventi */
-$("fLogin").onsubmit=async e=>{e.preventDefault();$("loginMsg").textContent="Accesso in corso…";
+$("fLogin").onsubmit=once(async e=>{e.preventDefault();
   if(captcha.on&&!captcha.get()){$("loginMsg").textContent="Completa prima la verifica di sicurezza.";return}
-  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value,options:{captchaToken:captcha.get()||undefined}});captcha.reset();
-  $("loginMsg").textContent=error?"Email o password non corrette.":"";if(!error)sb.rpc("segna_accesso").then(()=>{});};
-$("out").onclick=()=>sb.auth.signOut();
-$("tourSel").onchange=e=>pickTour(e.target.value);
-$("newTour").onclick=()=>{tour=null;fillTour();stops=[];stop=null;$("fStop").hidden=true;renderStops();$("t_museo").focus()};
+  $("loginMsg").textContent="Accesso in corso…";
+  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value,options:{captchaToken:captcha.get()||undefined}}).catch(e=>({error:e}));captcha.reset();
+  $("loginMsg").textContent=!error?"":/captcha/i.test(error.message)?"Verifica di sicurezza non valida o scaduta: ripetila.":error.status===429?"Troppi tentativi: attendi qualche minuto.":error.status===400||error.status===401?"Email o password non corrette.":"Accesso non riuscito: controlla la connessione e riprova.";
+  if(!error)sb.rpc("segna_accesso").then(()=>{},()=>{});});
+$("out").onclick=()=>{if(leaveOk()){dirty=tourDirty=false;sb.auth.signOut()}};
+$("tourSel").onchange=e=>{if(busy||!leaveOk()){e.target.value=tour?.id||"";return}once(pickTour)(e.target.value)};
+$("newTour").onclick=()=>{if(!leaveOk())return;dirty=false;tour=null;fillTour();stops=[];stop=null;$("fStop").hidden=true;renderStops();$("t_museo").focus()};
 $("t_langs").onchange=renderTourTr;
 $("t_slug").oninput=()=>{$("t_slug").value=$("t_slug").value.toLowerCase().replace(/[^a-z0-9-]/g,"-")};
 
-$("fTour").onsubmit=async e=>{e.preventDefault();
+$("fTour").onsubmit=once(async e=>{e.preventDefault();
   const ls=tourLangs(),trs={...(tour?.traduzioni||{})};
   for(const l of ls){const o={titolo:nul($(`tt_${l}_titolo`)?.value),intro:nul($(`tt_${l}_intro`)?.value)};trs[l]=Object.fromEntries(Object.entries(o).filter(([,v])=>v))}
   const row={museo:$("t_museo").value.trim(),slug:$("t_slug").value.trim(),titolo:$("t_titolo").value.trim(),intro:nul($("t_intro").value),pubblicato:$("t_pub").checked,lingue_extra:ls,traduzioni:trs};
   const q=tour?.id?sb.from("tours").update(row).eq("id",tour.id).select().single():sb.from("tours").insert(row).select().single();
-  const {data,error}=await q;if(error)return fail(error.code==="23505"?"indirizzo breve già usato da un altro tour":error);
-  toast("Tour salvato");await loadTours(data.id);
-};
-$("delTour").onclick=async()=>{if(!tour?.id||!await ask(`Eliminare il tour "${tour.titolo}" con tutte le sue tappe e le loro foto?`))return;
-  const paths=(await sb.from("tappe").select("immagine_path").eq("tour_id",tour.id)).data?.map(x=>x.immagine_path).filter(Boolean)||[];
-  const {error}=await sb.from("tours").delete().eq("id",tour.id);if(error)return fail(error);
-  if(paths.length)await sb.storage.from(BUCKET).remove(paths);tour=null;toast("Tour eliminato");await loadTours()};
+  const {data,error}=await q;if(error)return fail(error.code==="23505"?"indirizzo breve già usato da un altro tour":error.code==="23514"?"un campo non è valido o è troppo lungo":error);
+  if(!data)return fail("nessuna riga salvata: esci e rientra");
+  tourDirty=false;toast("Tour salvato");await loadTours(data.id);
+});
+$("delTour").onclick=once(async()=>{if(!tour?.id||!await ask(`Eliminare il tour "${tour.titolo}" con tutte le sue tappe e le loro foto?`))return;
+  const pr=await sb.from("tappe").select("immagine_path").eq("tour_id",tour.id);if(pr.error)return fail(pr.error);
+  const paths=(pr.data||[]).map(x=>x.immagine_path).filter(Boolean);
+  must(await sb.from("tours").delete().eq("id",tour.id).select("id"));
+  let warn="";if(paths.length){const {error}=await sb.storage.from(BUCKET).remove(paths);if(error)warn=" (alcune foto non sono state rimosse dall'archivio)"}
+  tour=null;stop=null;dirty=tourDirty=false;$("fStop").hidden=true;toast("Tour eliminato"+warn);await loadTours()});
 
-$("stops").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+$("stops").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.id)return pickStop(b.dataset.id);
-  const i=+(b.dataset.up??b.dataset.down),j=b.dataset.up!=null?i-1:i+1;
+  move(b)};
+const move=once(async b=>{
+  const i=+(b.dataset.up??b.dataset.down),j=b.dataset.up!=null?i-1:i+1;if(!stops[i]||!stops[j])return;
   const {error}=await sb.rpc("scambia_tappe",{a:stops[i].id,b:stops[j].id});if(error)return fail(error);
-  await loadStops(stop?.id);
-};
-$("addStop").onclick=async()=>{
+  await loadStops();if(stop)stop=stops.find(s=>s.id===stop.id)||stop;renderStops();if(stop&&!$("fStop").hidden)$("s_head").textContent=`Tappa ${stops.findIndex(s=>s.id===stop.id)+1}`;
+});
+$("addStop").onclick=once(async()=>{if(!tour?.id||!leaveOk())return;dirty=false;
   const ordine=(stops.at(-1)?.ordine||0)+1;
   const {data,error}=await sb.from("tappe").insert({tour_id:tour.id,ordine,titolo:"Nuova tappa",disegno:"quadro"}).select().single();
-  if(error)return fail(error);await loadStops(data.id);$("s_titolo").select();
-};
+  if(error)return fail(error.code==="23505"?"ordine in conflitto, ricarico l'elenco: riprova":error);await loadStops(data.id);$("s_titolo").select();
+});
 
+const OK_TYPES=["image/jpeg","image/png","image/webp"];
 async function shrink(f,max=1600){
   try{const bmp=await createImageBitmap(f);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
-    if(k===1&&f.size<600*1024)return f;
+    if(k===1&&f.size<600*1024&&OK_TYPES.includes(f.type))return f;
     const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
     c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
     const b=await new Promise(r=>c.toBlob(r,"image/webp",.85));
-    return b&&b.size<f.size?new File([b],"foto.webp",{type:"image/webp"}):f}catch(e){return f}}
+    return b&&(b.size<f.size||!OK_TYPES.includes(f.type))?new File([b],"foto.webp",{type:"image/webp"}):f}catch(e){return f}}
 $("s_file").onchange=async e=>{let f=e.target.files[0];if(!f)return;
   f=await shrink(f);
+  if(!OK_TYPES.includes(f.type)){toast("Formato non supportato: usa una foto JPG, PNG o WebP");e.target.value="";return}
   if(f.size>5*1024*1024){toast("La foto supera i 5 MB anche dopo la riduzione");e.target.value="";return}
-  pendingFile=f;removeImg=false;showImg(URL.createObjectURL(f));licCheck()};
-$("s_rmimg").onclick=()=>{pendingFile=null;removeImg=true;$("s_file").value="";showImg("");licCheck()};
+  pendingFile=f;removeImg=false;dirty=true;showImg(URL.createObjectURL(f));licCheck()};
+$("s_rmimg").onclick=()=>{pendingFile=null;removeImg=true;dirty=true;$("s_file").value="";showImg("");licCheck()};
 $("c_lic").oninput=licCheck;
 
-$("fStop").onsubmit=async e=>{e.preventDefault();if(!stop)return;
+$("fStop").onsubmit=once(async e=>{e.preventDefault();if(!stop)return;const me=stop;
   const row={};for(const [k,el] of Object.entries(F))row[k]=nul($(el).value);
   row.durata_min=row.durata_min==null?null:Math.max(0,parseInt(row.durata_min,10)||0);
   const cols=$("s_col").value.split(/[,\s]+/).filter(c=>/^#[0-9a-f]{3,8}$/i.test(c));row.colori=cols.length?cols:null;
   const trs={...(stop.traduzioni||{})};
   for(const l of langsOf((tour?.lingue_extra||[]).join(","))){const o={};for(const [k] of TF){const v=nul($(`st_${l}_${k}`)?.value);if(v)o[k]=v}trs[l]=o}
   row.traduzioni=trs;
-  const old=stop.immagine_path;
+  const old=me.immagine_path;let uploaded=null;
   if(pendingFile){
     const ext=({"image/png":"png","image/webp":"webp"})[pendingFile.type]||"jpg";
-    const path=`${tour.slug}/${stop.id}-${Date.now()}.${ext}`;
+    const path=`${tour.slug}/${me.id}-${Date.now()}.${ext}`;
     const {error}=await sb.storage.from(BUCKET).upload(path,pendingFile,{contentType:pendingFile.type,upsert:false});
-    if(error)return fail(error);row.immagine_path=path;
+    if(error)return fail(/size|large/i.test(error.message)?"foto troppo grande":/mime|type/i.test(error.message)?"formato foto non accettato":error);
+    row.immagine_path=uploaded=path;
   }else if(removeImg)row.immagine_path=null;
-  const {error}=await sb.from("tappe").update(row).eq("id",stop.id);if(error)return fail(error);
-  if(old&&row.immagine_path!==undefined&&old!==row.immagine_path)await sb.storage.from(BUCKET).remove([old]);
-  dirty=false;toast("Tappa salvata");await loadStops(stop.id);
-};
-$("delStop").onclick=async()=>{if(!stop||!await ask(`Eliminare la tappa "${stop.titolo}"?`))return;
-  const {error}=await sb.from("tappe").delete().eq("id",stop.id);if(error)return fail(error);
-  if(stop.immagine_path)await sb.storage.from(BUCKET).remove([stop.immagine_path]);
-  stop=null;$("fStop").hidden=true;toast("Tappa eliminata");await loadStops();
-};
+  try{must(await sb.from("tappe").update(row).eq("id",me.id).select("id"))}
+  catch(err){if(uploaded)await sb.storage.from(BUCKET).remove([uploaded]).catch(()=>{});throw err}
+  if(old&&row.immagine_path!==undefined&&old!==row.immagine_path)await sb.storage.from(BUCKET).remove([old]).catch(()=>{});
+  pendingFile=null;removeImg=false;dirty=false;toast("Tappa salvata");await loadStops();if(stop?.id===me.id){stop=null;pickStop(me.id)}
+});
+$("delStop").onclick=once(async()=>{if(!stop||!await ask(`Eliminare la tappa "${stop.titolo}"?`))return;const me=stop;
+  must(await sb.from("tappe").delete().eq("id",me.id).select("id"));
+  if(me.immagine_path)await sb.storage.from(BUCKET).remove([me.immagine_path]).catch(()=>{});
+  stop=null;dirty=false;$("fStop").hidden=true;toast("Tappa eliminata");await loadStops();
+});
 
 captcha.mount($("cf"));
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==="INITIAL_SESSION"||ev==="SIGNED_IN"||ev==="SIGNED_OUT")setTimeout(()=>session(s),0)});

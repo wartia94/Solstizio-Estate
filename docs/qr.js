@@ -18,8 +18,8 @@ function render(){
 function setCols(){const n=+$("size").value;let st=$("pst");if(!st){st=document.createElement("style");st.id="pst";document.head.append(st)}
   st.textContent=`@media print{.grid{grid-template-columns:repeat(${n},1fr)}${n===1?".card{page-break-after:always;min-height:240mm;justify-content:center}.card svg{width:110mm;height:110mm}.card h2{font-size:34pt}":""}${n===3?".card svg{width:45mm;height:45mm}":""}}`}
 $("tour").onchange=render;$("size").onchange=setCols;$("print").onclick=()=>window.print();
-api("tours?select=slug,titolo,museo,tappe(id,ordine,titolo,sala)&tappe.order=ordine&order=created_at")
-  .then(d=>{tours=d.filter(t=>t.tappe.length);if(!tours.length){$("msg").textContent="Nessun tour pubblicato.";return}
+if(typeof qrcode!=="function"){$("msg").textContent="Impossibile caricare il generatore di QR: controlla la connessione e ricarica la pagina."}else api("tours?select=slug,titolo,museo,tappe(id,ordine,titolo,sala)&tappe.order=ordine&order=created_at")
+  .then(d=>{tours=(Array.isArray(d)?d:[]).filter(t=>Array.isArray(t.tappe)&&t.tappe.length);if(!tours.length){$("msg").textContent="Nessun tour pubblicato.";return}
     $("tour").innerHTML=tours.map(t=>`<option value="${esc(t.slug)}">${esc(t.titolo)}</option>`).join("");
     const want=new URLSearchParams(location.search).get("tour");if(want&&tours.some(t=>t.slug===want))$("tour").value=want;render()})
   .catch(e=>{$("msg").textContent="Impossibile caricare i tour ("+e.message+")."});

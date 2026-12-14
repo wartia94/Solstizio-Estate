@@ -1,4 +1,5 @@
 {
+if(!window.supabase){const m=document.getElementById("loginMsg");if(m)m.textContent="Impossibile caricare i componenti dell'area riservata: controlla la connessione e ricarica la pagina.";document.querySelectorAll("#fLogin button,#fLogin input").forEach(b=>b.disabled=true);throw new Error("supabase-js non caricato")}
 const C=window.TOUR_CONFIG, sb=window.supabase.createClient(C.url,C.anonKey);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -14,8 +15,9 @@ function bars(el,rows,cls=""){
 }
 
 async function load(){
-  const {data:s,error}=await sb.rpc("statistiche",{giorni:+$("per").value});
-  if(error){$("kpi").innerHTML=`<div>Errore: ${esc(error.message)}</div>`;return}
+  const {data:s0,error}=await sb.rpc("statistiche",{giorni:+$("per").value}).catch(e=>({error:e}));
+  const s=s0||{};s.per_giorno||=[];s.per_tappa||=[];s.dispositivi||={};
+  if(error||!s0){$("kpi").innerHTML=`<div>Errore: ${esc(error?.message||"nessun dato")}</div>`;return}
   $("kpi").innerHTML=[[num(s.sessioni),"visite"],[num(s.pagine),"pagine viste"],[dur(s.durata_media_sec),"durata media di una visita"],
     [dur(s.tempo_totale_sec),"tempo totale sul sito"],[String(s.pagine_per_sessione).replace(".",","),"pagine per visita"],[s.completamento_pct+"%","visite che finiscono il tour"]]
     .map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
@@ -25,8 +27,8 @@ async function load(){
   bars("stops",s.per_tappa.map(p=>({k:`${p.tappa}. ${name(p.tour,p.tappa)}`,v:p.tempo_medio_sec,t:dur(p.tempo_medio_sec)})),"g");
   $("tab").innerHTML=s.per_tappa.length?`<thead><tr>${multi?"<th>Tour</th>":""}<th>Tappa</th><th>Viste</th><th>Tempo medio</th><th>Scorrimento medio</th></tr></thead><tbody>`+
     s.per_tappa.map(p=>`<tr>${multi?`<td>${esc(p.tour)}</td>`:""}<td>${esc(p.tappa+". "+name(p.tour,p.tappa))}</td><td class="n">${num(p.viste)}</td><td class="n">${esc(dur(p.tempo_medio_sec))}</td><td class="n">${esc(p.scroll_medio)}%</td></tr>`).join("")+"</tbody>":`<tr><td class="empty">Nessuna tappa vista nel periodo.</td></tr>`;
-  const {data:g,error:ge}=await sb.rpc("statistiche_gradimento",{giorni:+$("per").value});
-  if(!ge&&g){
+  const {data:g,error:ge}=await sb.rpc("statistiche_gradimento",{giorni:+$("per").value}).catch(e=>({error:e}));
+  if(!ge&&g){g.per_voto||={};g.preferite||=[];g.commenti||=[];
     $("gkpi").innerHTML=[[num(g.risposte),"risposte al questionario"],[g.risposte?String(g.voto_medio).replace(".",",")+" / 5":"—","voto medio"],[g.risposte?g.consiglia_pct+"%":"—","lo consiglierebbero"]]
       .map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
     bars("gvoti",[5,4,3,2,1].map(v=>({k:"★".repeat(v),v:+g.per_voto[v]||0,t:num(g.per_voto[v])})).filter(()=>g.risposte),"g");
@@ -48,20 +50,27 @@ async function loadMeta(){
     (ad||[]).map(a=>`<tr><td>${esc(a.nome||"—")}</td><td>${esc(a.email)}</td><td>${esc(dt(a.ultimo_accesso))}</td><td>${a.attivo?"Attivo":"Disattivato"}</td></tr>`).join("")+"</tbody>";
 }
 
+let sesN=0,curUser=null;
 async function session(s){
+  /* Supabase riannuncia il login quando torni sulla scheda: se è lo stesso utente non ricaricare (perderesti le modifiche) */
+  if(s&&curUser===s.user.id&&!$("vApp").hidden)return;
+  curUser=s?.user?.id||null;
+  const n=++sesN;
   if(!s){$("who").textContent="";view("vLogin");return}
   $("who").textContent=s.user.email;
-  const {data}=await sb.from("admins").select("attivo").eq("user_id",s.user.id).maybeSingle();
+  const {data,error}=await sb.from("admins").select("attivo").eq("user_id",s.user.id).maybeSingle();
+  if(n!==sesN)return;
+  if(error){$("loginMsg").textContent="Errore di connessione: ricarica la pagina.";view("vLogin");return}
   if(!data?.attivo){view("vNo");return}
   view("vApp");await loadMeta();await load();
 }
 
 $("fLogin").onsubmit=async e=>{e.preventDefault();$("loginMsg").textContent="Accesso in corso…";
   if(captcha.on&&!captcha.get()){$("loginMsg").textContent="Completa prima la verifica di sicurezza.";return}
-  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value,options:{captchaToken:captcha.get()||undefined}});captcha.reset();
-  if(error)$("loginMsg").textContent="Email o password non corrette.";else sb.rpc("segna_accesso").then(()=>{});};
+  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value,options:{captchaToken:captcha.get()||undefined}}).catch(e=>({error:e}));captcha.reset();
+  if(error)$("loginMsg").textContent=/captcha/i.test(error.message)?"Verifica di sicurezza non valida o scaduta: ripetila.":error.status===429?"Troppi tentativi: attendi qualche minuto.":error.status===400||error.status===401?"Email o password non corrette.":"Accesso non riuscito: controlla la connessione e riprova.";else sb.rpc("segna_accesso").then(()=>{},()=>{});};
 $("out").onclick=()=>sb.auth.signOut();
-$("per").onchange=load;
+let loading=false;$("per").onchange=async()=>{if(loading)return;loading=true;try{await load()}finally{loading=false}};
 captcha.mount($("cf"));
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==="INITIAL_SESSION"||ev==="SIGNED_IN"||ev==="SIGNED_OUT")setTimeout(()=>session(s),0)});
 }

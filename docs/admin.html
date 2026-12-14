@@ -106,12 +106,12 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
         <form id="fTour" class="panel">
           <h2>Dati del tour</h2>
           <div class="two">
-            <div><label for="t_museo">Ente o area</label><input id="t_museo" required></div>
-            <div><label for="t_slug">Indirizzo breve</label><input id="t_slug" pattern="[a-z0-9-]+" required>
+            <div><label for="t_museo">Ente o area</label><input id="t_museo" required maxlength="200"></div>
+            <div><label for="t_slug">Indirizzo breve</label><input id="t_slug" pattern="[a-z0-9-]+" maxlength="80" required>
               <p class="hint">Solo minuscole, numeri e trattini. Link: <span id="t_link"></span></p></div>
           </div>
-          <label for="t_titolo">Titolo</label><input id="t_titolo" required>
-          <label for="t_intro">Introduzione</label><textarea id="t_intro" style="min-height:80px"></textarea>
+          <label for="t_titolo">Titolo</label><input id="t_titolo" required maxlength="200">
+          <label for="t_intro">Introduzione</label><textarea id="t_intro" style="min-height:80px" maxlength="5000"></textarea>
           <label for="t_langs">Lingue aggiuntive</label><input id="t_langs" placeholder="en, de, fr">
           <p class="hint">Codici di due lettere separati da virgola (en inglese, de tedesco, fr francese, es spagnolo…). La lingua principale è l'italiano. Le parti non tradotte restano in italiano.</p>
           <div id="t_tr"></div>
@@ -121,12 +121,12 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
 
         <form id="fStop" class="panel" hidden>
           <h2 id="s_head">Tappa</h2>
-          <label for="s_titolo">Titolo</label><input id="s_titolo" required>
+          <label for="s_titolo">Titolo</label><input id="s_titolo" required maxlength="200">
           <div class="two">
             <div><label for="s_sala">Luogo</label><input id="s_sala" placeholder="Trincea del Montello · 300 m dal parcheggio"></div>
-            <div><label for="s_durata">Durata (minuti)</label><input id="s_durata" type="number" min="0" inputmode="numeric"></div>
+            <div><label for="s_durata">Durata (minuti)</label><input id="s_durata" type="number" min="0" max="600" inputmode="numeric"></div>
           </div>
-          <label for="s_descr">Descrizione</label><textarea id="s_descr"></textarea>
+          <label for="s_descr">Descrizione</label><textarea id="s_descr" maxlength="20000"></textarea>
           <p class="hint">Ogni riga diventa un paragrafo.</p>
           <label for="s_curio">Curiosità ("Lo sapevi?")</label><textarea id="s_curio" style="min-height:70px"></textarea>
 
