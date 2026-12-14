@@ -68,3 +68,10 @@ Consigliato: Authentication → Sign In / Providers → disattiva *Allow new use
 4. Per ogni foto compila i campi `credito_*` (autore, opera, editore, anno, pagina, licenza, nota).
 
 Link diretto a un tour: `/?tour=slug`. Link diretto a una tappa: `/?tour=slug#t3-titolo-tappa`.
+
+## Scudo e difesa di rete
+
+- **Cloudflare (sempre attivo, gratis):** protezione DDoS automatica su tutto il sito. Le pagine pubbliche e i file sono serviti direttamente da Cloudflare, senza consumare quote.
+- **Worker di difesa (`src/worker.js`):** gira solo per le pagine riservate (admin, statistiche, QR) e per gli indirizzi che non esistono. Accetta solo GET/HEAD, risponde subito 404 agli scanner (`.env`, `.git`, `wp-login.php`, `.php`…), limita le richieste per IP (60/min sulle pagine riservate, 120/min sugli indirizzi inesistenti, 10/min per gli scanner) e marca le pagine riservate come non indicizzabili e non memorizzabili.
+- **Supabase:** visite e questionario hanno limiti per IP (1500 visite/ora, 40 risposte/ora per IP, larghi per i gruppi su rete condivisa) oltre ai limiti globali. L'IP non viene salvato: solo un'impronta cifrata con segreto e data, cancellata dopo 24 ore.
+- **Con un dominio proprio** (consigliato): attivare in Cloudflare Bot Fight Mode, le regole gestite del WAF, una regola di rate limiting e, in caso di attacco, la modalità "Under Attack". Su un indirizzo `workers.dev` queste impostazioni non sono disponibili.

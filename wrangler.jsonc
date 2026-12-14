@@ -1,6 +1,19 @@
-// Sito statico servito da Cloudflare Workers: pubblica il contenuto della cartella docs
+// Sito statico servito da Cloudflare Workers, con uno scudo per le pagine riservate e gli indirizzi inesistenti
 {
   "name": "solstizio-estate",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./docs" }
+  "main": "src/worker.js",
+  "assets": {
+    "directory": "./docs",
+    "binding": "ASSETS",
+    // il codice gira prima dei file solo per le pagine riservate; tutto il resto è servito direttamente
+    "run_worker_first": ["/admin*", "/statistiche*", "/qr*"]
+  },
+  // limiti per indirizzo IP, per ogni sede Cloudflare (periodo: 60 secondi)
+  "ratelimits": [
+    { "name": "LIMITE_RISERVATE", "namespace_id": "9401", "simple": { "limit": 60, "period": 60 } },
+    { "name": "LIMITE_SITO", "namespace_id": "9402", "simple": { "limit": 120, "period": 60 } },
+    { "name": "LIMITE_SCANNER", "namespace_id": "9403", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
 }
