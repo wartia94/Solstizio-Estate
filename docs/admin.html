@@ -106,7 +106,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
         <form id="fTour" class="panel">
           <h2>Dati del tour</h2>
           <div class="two">
-            <div><label for="t_museo">Museo</label><input id="t_museo" required></div>
+            <div><label for="t_museo">Ente o area</label><input id="t_museo" required></div>
             <div><label for="t_slug">Indirizzo breve</label><input id="t_slug" pattern="[a-z0-9-]+" required>
               <p class="hint">Solo minuscole, numeri e trattini. Link: <span id="t_link"></span></p></div>
           </div>
@@ -123,7 +123,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
           <h2 id="s_head">Tappa</h2>
           <label for="s_titolo">Titolo</label><input id="s_titolo" required>
           <div class="two">
-            <div><label for="s_sala">Sala</label><input id="s_sala" placeholder="Sala 5 · Pittura del Cinquecento"></div>
+            <div><label for="s_sala">Luogo</label><input id="s_sala" placeholder="Trincea del Montello · 300 m dal parcheggio"></div>
             <div><label for="s_durata">Durata (minuti)</label><input id="s_durata" type="number" min="0" inputmode="numeric"></div>
           </div>
           <label for="s_descr">Descrizione</label><textarea id="s_descr"></textarea>
@@ -166,7 +166,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
             <label for="c_nota">Nota</label><input id="c_nota" placeholder="Es. riprodotta per uso didattico, autorizzazione dell'editore del ...">
             <p class="hint warn" id="licWarn" hidden>Questa tappa ha una foto ma non una licenza: indica se è di pubblico dominio, una citazione o se hai l'autorizzazione.</p>
           </fieldset>
-          <datalist id="tipi"><option value="Foto da libro"><option value="Foto del museo"><option value="Foto propria"><option value="Archivio"></datalist>
+          <datalist id="tipi"><option value="Foto da libro"><option value="Foto d'epoca"><option value="Foto del luogo"><option value="Foto propria"><option value="Archivio"></datalist>
           <datalist id="licenze"><option value="Pubblico dominio"><option value="Citazione (art. 70 L. 633/1941)"><option value="Autorizzazione dell'editore"><option value="CC BY 4.0"><option value="CC BY-SA 4.0"><option value="CC0"><option value="Tutti i diritti riservati, uso autorizzato"></datalist>
 
           <div class="row"><button class="primary" type="submit">Salva tappa</button><button type="button" class="danger" id="delStop">Elimina tappa</button></div>

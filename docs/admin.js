@@ -35,7 +35,7 @@ const NAMES={en:"Inglese",de:"Tedesco",fr:"Francese",es:"Spagnolo",sl:"Sloveno",
 const langsOf=v=>String(v||"").toLowerCase().split(/[\s,;]+/).filter((l,i,a)=>/^[a-z]{2}$/.test(l)&&l!=="it"&&a.indexOf(l)===i).slice(0,6);
 const lname=l=>NAMES[l]||l.toUpperCase();
 const trField=(id,label,val,area)=>`<label for="${id}">${esc(label)}</label>${area?`<textarea id="${id}" style="min-height:90px">${esc(val)}</textarea>`:`<input id="${id}" value="${esc(val)}">`}`;
-const TF=[["titolo","Titolo"],["sala","Sala"],["descrizione","Descrizione",1],["curiosita","Curiosità",1],["credito_nota","Nota sulla fonte"]];
+const TF=[["titolo","Titolo"],["sala","Luogo"],["descrizione","Descrizione",1],["curiosita","Curiosità",1],["credito_nota","Nota sulla fonte"]];
 function tourLangs(){return langsOf($("t_langs").value)}
 function renderTourTr(){
   const keep={};document.querySelectorAll("#t_tr [id^=tt_]").forEach(e=>{keep[e.id]=e.value});
