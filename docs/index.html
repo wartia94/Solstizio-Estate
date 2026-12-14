@@ -6,6 +6,8 @@
 <title>Battaglia del Solstizio</title>
 <meta name="description" content="Webapp mobile per una visita guidata in un museo: il visitatore segue una sequenza di tappe numerate, apre la scheda di ciascuna con immagine e descrizione, va avanti e indietro e vede quante tappe ha completato. Pareti color vino, pagine bianche e numeri di sala in oro, come le didascalie di una galleria. I contenuti arrivano da un database Supabase. Ogni scheda mostra la fonte e la licenza dell'immagine, come una citazione bibliografica. Simile a un'audioguida o a una app di percorso museale.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://kyevhlfioefoutemkqwl.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Franklin:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
@@ -209,7 +211,8 @@ function renderStop(i){
 
 function show(view){for(const v of ["home","stop","fine"])$(v).hidden=v!==view;window.scrollTo(0,0)}
 function route(){
-  const h=location.hash.slice(1);
+  let h=location.hash.slice(1);
+  if(/^p-[0-9a-f]{8}$/.test(h)){const k=T.tappe.findIndex(s=>String(s.id||"").startsWith(h.slice(2)));if(k>=0){h=sid(T.tappe[k],k);history.replaceState(null,"","#"+h)}}
   if(h==="fine"){ $("fineTxt").textContent=`Hai visto ${T.tappe.filter((s,i)=>seen.has(sid(s,i))).length} tappe su ${T.tappe.length}.`; show("fine"); return }
   const i=T.tappe.findIndex((s,k)=>sid(s,k)===h);
   if(i>=0){renderStop(i);show("stop")} else {renderHome();show("home")}
@@ -241,7 +244,7 @@ async function load(){
   const [t]=await r.json();
   if(!t||!t.tappe?.length)throw new Error("tour non trovato")
   const img=p=>p?`${C.url}/storage/v1/object/public/tour-immagini/${p.split("/").map(encodeURIComponent).join("/")}`:"";
-  T={museo:t.museo,titolo:t.titolo,intro:t.intro,tappe:t.tappe.map(x=>({titolo:x.titolo,sala:x.sala,durata:x.durata_min,descrizione:x.descrizione,curiosita:x.curiosita,
+  T={museo:t.museo,titolo:t.titolo,intro:t.intro,tappe:t.tappe.map(x=>({id:x.id,titolo:x.titolo,sala:x.sala,durata:x.durata_min,descrizione:x.descrizione,curiosita:x.curiosita,
     disegno:x.disegno,colori:x.colori,immagine:img(x.immagine_path),
     credito:x.credito_tipo||x.credito_autore||x.credito_licenza?{tipo:x.credito_tipo,autore:x.credito_autore,opera:x.credito_opera,editore:x.credito_editore,anno:x.credito_anno,pagina:x.credito_pagina,licenza:x.credito_licenza,nota:x.credito_nota}:null}))};
   document.title=T.titolo;

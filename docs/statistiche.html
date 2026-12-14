@@ -66,6 +66,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     <form id="fLogin">
       <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
       <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
+      <div id="cf" hidden style="margin-top:14px"></div>
       <p><button class="primary" type="submit">Entra</button></p>
       <p class="hint" id="loginMsg" role="status">Le statistiche sono visibili solo agli admin.</p>
     </form>
@@ -92,6 +93,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 </main>
 
 <script src="config.js"></script>
+<script src="turnstile.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 {
@@ -145,10 +147,12 @@ async function session(s){
 }
 
 $("fLogin").onsubmit=async e=>{e.preventDefault();$("loginMsg").textContent="Accesso in corso…";
-  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value});
+  if(captcha.on&&!captcha.get()){$("loginMsg").textContent="Completa prima la verifica di sicurezza.";return}
+  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value,options:{captchaToken:captcha.get()||undefined}});captcha.reset();
   if(error)$("loginMsg").textContent="Email o password non corrette.";else sb.rpc("segna_accesso").then(()=>{});};
 $("out").onclick=()=>sb.auth.signOut();
 $("per").onchange=load;
+captcha.mount($("cf"));
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==="INITIAL_SESSION"||ev==="SIGNED_IN"||ev==="SIGNED_OUT")setTimeout(()=>session(s),0)});
 }
 </script>

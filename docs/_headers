@@ -1,0 +1,18 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/admin*
+  X-Frame-Options: DENY
+  Cache-Control: no-store
+
+/statistiche*
+  X-Frame-Options: DENY
+  Cache-Control: no-store
+
+/config.js
+  Cache-Control: public, max-age=300
+
+/turnstile.js
+  Cache-Control: public, max-age=86400

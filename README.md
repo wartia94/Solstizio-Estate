@@ -23,6 +23,16 @@ Per togliere un admin: `delete from public.admins where email = 'nome@esempio.it
 Campi utili della tabella `admins`: `nome`, `attivo` (metti `false` per sospendere un admin senza cancellarlo),
 `ultimo_accesso` (aggiornato a ogni login), `note`.
 
+## QR code
+`/qr.html`: un QR per l'inizio del tour e uno per ogni tappa, pronti da stampare (2 o 3 per riga, oppure 1 per pagina).
+Il link di ogni tappa usa il suo codice interno, quindi resta valido anche se cambi ordine o titolo.
+
+## Protezione del login (Cloudflare Turnstile)
+1. Cloudflare → Turnstile → Add widget: nome a piacere, hostname del sito (es. `solstizio-estate.<account>.workers.dev`), modalità *Managed*.
+2. Copia la **Site Key** in `docs/config.js` → `turnstileSiteKey`.
+3. Supabase → Authentication → Attack Protection → *Enable Captcha protection* → provider Turnstile, incolla la **Secret Key**.
+Fai i passi 2 e 3 insieme: se il captcha è attivo su Supabase ma manca la chiave nel sito, il login non funziona.
+
 ## Statistiche
 `/statistiche.html` (solo admin): visite, pagine viste, durata media, tempo totale, completamento del tour,
 tempo medio e scorrimento per tappa, dispositivi. I dati sono anonimi: nessun cookie, un id casuale per scheda del browser.

@@ -60,6 +60,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
 <header>
   <h1>Battaglia del Solstizio · Gestione</h1>
   <a href="statistiche.html">Statistiche</a>
+  <a href="qr.html">QR code</a>
   <a href="./" target="_blank" rel="noopener">Apri il sito</a>
   <span id="who"></span>
   <button id="out" class="small" hidden>Esci</button>
@@ -73,6 +74,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
       <input id="email" type="email" autocomplete="username" required>
       <label for="pass">Password</label>
       <input id="pass" type="password" autocomplete="current-password" required>
+      <div id="cf" hidden style="margin-top:14px"></div>
       <div class="row"><button class="primary" type="submit">Entra</button></div>
       <p class="hint" id="loginMsg" role="status">Solo gli account abilitati come admin possono modificare i contenuti.</p>
     </form>
@@ -168,6 +170,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
 <div id="toast" role="status"></div>
 
 <script src="config.js"></script>
+<script src="turnstile.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 {
@@ -247,7 +250,8 @@ function licCheck(){const has=!$("s_img").hidden;$("licWarn").hidden=!(has&&!$("
 
 /* eventi */
 $("fLogin").onsubmit=async e=>{e.preventDefault();$("loginMsg").textContent="Accesso in corso…";
-  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value});
+  if(captcha.on&&!captcha.get()){$("loginMsg").textContent="Completa prima la verifica di sicurezza.";return}
+  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value,options:{captchaToken:captcha.get()||undefined}});captcha.reset();
   $("loginMsg").textContent=error?"Email o password non corrette.":"";if(!error)sb.rpc("segna_accesso").then(()=>{});};
 $("out").onclick=()=>sb.auth.signOut();
 $("tourSel").onchange=e=>pickTour(e.target.value);
@@ -302,6 +306,7 @@ $("delStop").onclick=async()=>{if(!stop||!await ask(`Eliminare la tappa "${stop.
   stop=null;$("fStop").hidden=true;toast("Tappa eliminata");await loadStops();
 };
 
+captcha.mount($("cf"));
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==="INITIAL_SESSION"||ev==="SIGNED_IN"||ev==="SIGNED_OUT")setTimeout(()=>session(s),0)});
 }
 </script>
