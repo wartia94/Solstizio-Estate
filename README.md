@@ -39,6 +39,14 @@ Il sito sceglie la lingua del telefono se disponibile, altrimenti l'italiano; il
 Pulsanti e messaggi del sito sono già tradotti in italiano, inglese, tedesco e francese (`docs/app.js`, oggetto `L`).
 Link diretto a una lingua: `?tour=slug&lang=en`.
 
+## App installabile
+Il sito si può installare sul telefono (Android: pulsante "Installa l'app"; iPhone: Condividi → Aggiungi alla schermata Home).
+L'icona in `docs/icons/` è provvisoria: sostituisci i PNG (192, 512, 180 e 32 px) quando arriva il logo, e aggiorna i colori in `manifest.webmanifest`.
+
+## Questionario di gradimento
+A fine tour il visitatore può dare un voto da 1 a 5, dire se consiglierebbe la visita, scegliere la tappa preferita e lasciare un commento.
+Le risposte sono anonime (tabella `gradimento`, una per visita) e il riepilogo è nella pagina statistiche.
+
 ## Offline
 `docs/sw.js` salva il sito, i testi del tour e le foto alla prima visita: il tour resta consultabile senza connessione.
 Dopo una modifica importante al codice, aumenta la versione `V` in `sw.js`.

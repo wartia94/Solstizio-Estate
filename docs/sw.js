@@ -1,6 +1,6 @@
 // Service worker: il tour resta consultabile anche senza connessione
-const V = "tour-v1";
-const SHELL = ["./", "app.js", "config.js"];
+const V = "tour-v2";
+const SHELL = ["./", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png"];
 const SUPA = "https://kyevhlfioefoutemkqwl.supabase.co";
 
 self.addEventListener("install", e => {

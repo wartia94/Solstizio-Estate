@@ -25,6 +25,14 @@ async function load(){
   bars("stops",s.per_tappa.map(p=>({k:`${p.tappa}. ${name(p.tour,p.tappa)}`,v:p.tempo_medio_sec,t:dur(p.tempo_medio_sec)})),"g");
   $("tab").innerHTML=s.per_tappa.length?`<thead><tr>${multi?"<th>Tour</th>":""}<th>Tappa</th><th>Viste</th><th>Tempo medio</th><th>Scorrimento medio</th></tr></thead><tbody>`+
     s.per_tappa.map(p=>`<tr>${multi?`<td>${esc(p.tour)}</td>`:""}<td>${esc(p.tappa+". "+name(p.tour,p.tappa))}</td><td class="n">${num(p.viste)}</td><td class="n">${esc(dur(p.tempo_medio_sec))}</td><td class="n">${esc(p.scroll_medio)}%</td></tr>`).join("")+"</tbody>":`<tr><td class="empty">Nessuna tappa vista nel periodo.</td></tr>`;
+  const {data:g,error:ge}=await sb.rpc("statistiche_gradimento",{giorni:+$("per").value});
+  if(!ge&&g){
+    $("gkpi").innerHTML=[[num(g.risposte),"risposte al questionario"],[g.risposte?String(g.voto_medio).replace(".",",")+" / 5":"—","voto medio"],[g.risposte?g.consiglia_pct+"%":"—","lo consiglierebbero"]]
+      .map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
+    bars("gvoti",[5,4,3,2,1].map(v=>({k:"★".repeat(v),v:+g.per_voto[v]||0,t:num(g.per_voto[v])})).filter(()=>g.risposte),"g");
+    bars("gpref",g.preferite.slice(0,8).map(p=>({k:`${p.tappa}. ${name(p.tour,p.tappa)}`,v:p.n,t:num(p.n)})));
+    $("gcom").innerHTML=g.commenti.length?g.commenti.map(c=>`<div class="com"><small>${esc("★".repeat(c.voto))} · ${esc(dt(c.creato_il))}${c.lingua?" · "+esc(c.lingua.toUpperCase()):""}</small><p>${esc(c.commento)}</p></div>`).join(""):`<p class="empty">Nessun commento nel periodo.</p>`;
+  }
   const lab={mobile:"Telefono",tablet:"Tablet",desktop:"Computer"};
   bars("dev",Object.entries(s.dispositivi).map(([k,v])=>({k:lab[k]||"Altro",v,t:num(v)})));
 }

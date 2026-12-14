@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Battaglia del Solstizio</title>
 <meta name="description" content="Webapp mobile per una visita guidata in un museo: il visitatore segue una sequenza di tappe numerate, apre la scheda di ciascuna con immagine e descrizione, va avanti e indietro e vede quante tappe ha completato. Pareti color vino, pagine bianche e numeri di sala in oro, come le didascalie di una galleria. I contenuti arrivano da un database Supabase. Ogni scheda mostra la fonte e la licenza dell'immagine, come una citazione bibliografica. Simile a un'audioguida o a una app di percorso museale.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6e1b2c">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Solstizio">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://kyevhlfioefoutemkqwl.supabase.co" crossorigin>
@@ -33,6 +39,20 @@ header p{margin:0 0 18px;max-width:56ch;opacity:.88}
 .meta b{color:var(--gold);font-weight:700}
 .prog{height:6px;background:rgba(255,255,255,.18)}
 .prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.survey{max-width:560px;padding-top:24px;padding-bottom:40px}
+.survey h3{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;font-size:28px;margin:0 0 8px}
+.survey fieldset{border:0;padding:0;margin:14px 0}
+.survey legend,.survey .lab{font-weight:500;margin-bottom:6px;display:block}
+.stars{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:2px}
+.stars legend{float:left;width:100%}
+.stars input,.yn input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{font-size:36px;line-height:44px;width:44px;text-align:center;cursor:pointer;color:var(--line)}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:var(--gold)}
+.stars input:focus-visible+label,.yn input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.yn label{display:inline-flex;align-items:center;min-height:44px;margin-right:10px}
+.yn span{border:1px solid var(--line);border-radius:999px;padding:8px 18px}
+.yn input:checked+span{background:var(--wall2);border-color:var(--wall2);color:#fff}
+.survey select,.survey textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);color:var(--ink);min-height:44px}
 #lang{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;font:inherit;font-size:14px;min-height:36px;padding:0 10px}
 #lang option{color:#000}
 .sample{font-size:13px;color:var(--soft);margin:14px 0 0}
@@ -99,7 +119,9 @@ ol.stops:before{content:"";position:absolute;left:23px;top:24px;bottom:24px;widt
     <div class="start">
       <button class="primary" id="go">Inizia il tour</button>
       <button id="reset" data-i="reset">Azzera progresso</button>
+      <button id="install" hidden data-i="install">Installa l'app</button>
     </div>
+    <p class="sample" id="iosHint" hidden data-i="iosHint"></p>
   </div>
 </main>
 
@@ -127,9 +149,27 @@ ol.stops:before{content:"";position:absolute;left:23px;top:24px;bottom:24px;widt
     <h2 data-i="thanks">Grazie della visita</h2>
     <p id="fineTxt" style="margin:0 auto 24px"></p>
   </div></header>
-  <div class="wrap start" style="justify-content:center;margin-top:24px">
-    <button class="primary" id="again" data-i="backList">Torna all'elenco</button>
-  </div>
+  <form class="wrap survey" id="survey">
+    <h3 data-i="fbTitle">Ti è piaciuta la visita?</h3>
+    <fieldset class="stars"><legend data-i="fbVote">Il tuo voto</legend>
+      <input type="radio" name="voto" id="v5" value="5"><label for="v5" data-il="v5">★</label>
+      <input type="radio" name="voto" id="v4" value="4"><label for="v4" data-il="v4">★</label>
+      <input type="radio" name="voto" id="v3" value="3"><label for="v3" data-il="v3">★</label>
+      <input type="radio" name="voto" id="v2" value="2"><label for="v2" data-il="v2">★</label>
+      <input type="radio" name="voto" id="v1" value="1"><label for="v1" data-il="v1">★</label>
+    </fieldset>
+    <fieldset class="yn"><legend data-i="fbRec">La consiglieresti a un amico?</legend>
+      <label><input type="radio" name="cons" value="1"> <span data-i="yes">Sì</span></label>
+      <label><input type="radio" name="cons" value="0"> <span data-i="no">No</span></label>
+    </fieldset>
+    <label for="fav" class="lab" data-i="fbFav">La tappa che ti è piaciuta di più</label>
+    <select id="fav"></select>
+    <label for="cmt" class="lab" data-i="fbCmt">Un commento (facoltativo)</label>
+    <textarea id="cmt" maxlength="1000" rows="3"></textarea>
+    <p class="sample" data-i="fbPrivacy">Le risposte sono anonime. Non scrivere nomi, email o altri dati personali.</p>
+    <div class="start"><button class="primary" type="submit" data-i="fbSend">Invia</button><button type="button" id="again" data-i="backList">Torna all'elenco</button></div>
+    <p id="fbMsg" class="sample" role="status"></p>
+  </form>
 </main>
 
 <script src="config.js"></script>

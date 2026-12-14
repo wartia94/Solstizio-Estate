@@ -48,6 +48,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
 th{font-weight:500;color:var(--soft);font-size:14px}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
+.h3{font-size:17px;font-weight:700;margin:0 0 10px}
+.com{border-bottom:1px solid var(--line);padding:10px 0}
+.com small{color:var(--soft);display:block;font-size:13px}
+.com p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .empty{padding:30px;text-align:center;color:var(--soft);border:1px dashed var(--line);border-radius:12px}
 [hidden]{display:none!important}
 </style>
@@ -84,6 +88,14 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
       <section><h2>Visite al giorno</h2><div class="bars" id="days"></div></section>
       <section><h2>Tempo medio per tappa</h2><div class="bars" id="stops"></div></section>
     </div>
+    <section><h2>Gradimento</h2>
+      <div class="kpi" id="gkpi"></div>
+      <div class="cols">
+        <section><h3 class="h3">Voti</h3><div class="bars" id="gvoti"></div></section>
+        <section><h3 class="h3">Tappe preferite</h3><div class="bars" id="gpref"></div></section>
+      </div>
+      <h3 class="h3">Commenti recenti</h3><div id="gcom"></div>
+    </section>
     <section><h2>Dettaglio tappe</h2><div class="scroll"><table id="tab"></table></div></section>
     <div class="cols">
       <section><h2>Dispositivi</h2><div class="bars" id="dev"></div></section>
