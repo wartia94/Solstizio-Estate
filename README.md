@@ -3,7 +3,7 @@
 Webapp mobile per visite guidate: elenco di tappe numerate, scheda per ogni tappa con immagine,
 descrizione, curiosità e credito dell'immagine (fonte e licenza), navigazione avanti/indietro e progresso.
 
-- `docs/` – sito statico pubblicato con GitHub Pages: `index.html` + `config.js`
+- `docs/` – sito statico pubblicato con Cloudflare Pages (output directory `docs`, nessuna build): `index.html` + `config.js`
 - `supabase/migrations/` – tabelle `tours` e `tappe`, regole RLS, bucket `tour-immagini`
 - `supabase/seed.sql` – tour di esempio (contenuti inventati)
 
