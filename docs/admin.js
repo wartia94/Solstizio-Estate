@@ -68,7 +68,7 @@ function renderStopTr(){
 function fillTour(){tourDirty=false;
   const t=tour||{};
   $("t_museo").value=t.museo||"";$("t_slug").value=t.slug||"";$("t_titolo").value=t.titolo||"";$("t_intro").value=t.intro||"";$("t_pub").checked=!!t.pubblicato;$("t_langs").value=(t.lingue_extra||[]).join(", ");$("t_tr").innerHTML="";renderTourTr();
-  $("t_link").textContent=t.slug?location.href.replace(/admin\.html.*$/,"")+"?tour="+t.slug:"—";
+  $("t_link").textContent=t.slug?new URL("./",location.href).href+"?tour="+encodeURIComponent(t.slug):"—";
   $("delTour").hidden=!t.id;
 }
 

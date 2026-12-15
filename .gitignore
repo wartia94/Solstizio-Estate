@@ -1,0 +1,9 @@
+# Segreti e file locali: mai nel repository
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+node_modules/
+.wrangler/

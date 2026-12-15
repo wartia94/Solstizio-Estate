@@ -1,11 +1,13 @@
-// Sito statico servito da Cloudflare Workers, con uno scudo per le pagine riservate e gli indirizzi inesistenti
+// Sito statico servito da Cloudflare Workers, con uno scudo per le pagine riservate
 {
   "name": "solstizio-estate",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-12-10",
   "main": "src/worker.js",
   "assets": {
     "directory": "./docs",
     "binding": "ASSETS",
+    // indirizzi inesistenti: pagina 404 statica, gratuita, senza eseguire codice (gli scanner non consumano quota)
+    "not_found_handling": "404-page",
     // il codice gira prima dei file solo per le pagine riservate; tutto il resto è servito direttamente
     "run_worker_first": ["/admin*", "/statistiche*", "/qr*"]
   },
@@ -15,5 +17,5 @@
     { "name": "LIMITE_SITO", "namespace_id": "9402", "simple": { "limit": 120, "period": 60 } },
     { "name": "LIMITE_SCANNER", "namespace_id": "9403", "simple": { "limit": 10, "period": 60 } }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
 }

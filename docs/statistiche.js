@@ -15,7 +15,7 @@ function bars(el,rows,cls=""){
 }
 
 async function load(){
-  const {data:s0,error}=await sb.rpc("statistiche",{giorni:+$("per").value}).catch(e=>({error:e}));
+  const {data:s0,error}=await sb.rpc("statistiche",{giorni:+$("per").value}).then(r=>r,e=>({error:e}));
   const s=s0||{};s.per_giorno||=[];s.per_tappa||=[];s.dispositivi||={};
   if(error||!s0){$("kpi").innerHTML=`<div>Errore: ${esc(error?.message||"nessun dato")}</div>`;return}
   $("kpi").innerHTML=[[num(s.sessioni),"visite"],[num(s.pagine),"pagine viste"],[dur(s.durata_media_sec),"durata media di una visita"],
@@ -27,7 +27,7 @@ async function load(){
   bars("stops",s.per_tappa.map(p=>({k:`${p.tappa}. ${name(p.tour,p.tappa)}`,v:p.tempo_medio_sec,t:dur(p.tempo_medio_sec)})),"g");
   $("tab").innerHTML=s.per_tappa.length?`<thead><tr>${multi?"<th>Tour</th>":""}<th>Tappa</th><th>Viste</th><th>Tempo medio</th><th>Scorrimento medio</th></tr></thead><tbody>`+
     s.per_tappa.map(p=>`<tr>${multi?`<td>${esc(p.tour)}</td>`:""}<td>${esc(p.tappa+". "+name(p.tour,p.tappa))}</td><td class="n">${num(p.viste)}</td><td class="n">${esc(dur(p.tempo_medio_sec))}</td><td class="n">${esc(p.scroll_medio)}%</td></tr>`).join("")+"</tbody>":`<tr><td class="empty">Nessuna tappa vista nel periodo.</td></tr>`;
-  const {data:g,error:ge}=await sb.rpc("statistiche_gradimento",{giorni:+$("per").value}).catch(e=>({error:e}));
+  const {data:g,error:ge}=await sb.rpc("statistiche_gradimento",{giorni:+$("per").value}).then(r=>r,e=>({error:e}));
   if(!ge&&g){g.per_voto||={};g.preferite||=[];g.commenti||=[];
     $("gkpi").innerHTML=[[num(g.risposte),"risposte al questionario"],[g.risposte?String(g.voto_medio).replace(".",",")+" / 5":"—","voto medio"],[g.risposte?g.consiglia_pct+"%":"—","lo consiglierebbero"]]
       .map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");

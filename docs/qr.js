@@ -1,7 +1,7 @@
 {
 const C=window.TOUR_CONFIG,$=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const base=location.href.replace(/qr\.html.*$/,"");
+const base=new URL("./",location.href).href;
 let tours=[];
 async function api(q){const r=await fetch(`${C.url}/rest/v1/${q}`,{headers:{apikey:C.anonKey}});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
 function svg(text){const q=qrcode(0,"M");q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}

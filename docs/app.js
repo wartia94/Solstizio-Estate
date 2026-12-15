@@ -186,15 +186,25 @@ addEventListener("pagehide",()=>{if(vw){vw.acc+=vw.t0?Date.now()-vw.t0:0;vw.t0=n
 /* questionario di gradimento */
 function fillSurvey(){
   $("fav").innerHTML=`<option value="">${esc(t("fbNone"))}</option>`+T.tappe.map((s,i)=>`<option value="${i+1}">${i+1}. ${esc(s.titolo)}</option>`).join("");
-  const sent=store.get("tour-gradimento-"+slugNow);$("fbMsg").textContent="";if(sent){$("survey").querySelectorAll("fieldset,select,textarea,button[type=submit]").forEach(e=>e.disabled=true);$("fbMsg").textContent=store.get(QK)?.tour_slug===slugNow?t("fbQueued"):t("fbThanks")}
+  const sent=store.get("tour-gradimento-"+slugNow);$("fbMsg").textContent="";if(sent){$("survey").querySelectorAll("fieldset,select,textarea,button[type=submit]").forEach(e=>e.disabled=true);$("fbMsg").textContent=inCoda(slugNow)?t("fbQueued"):t("fbThanks")}
 }
 const QK="tour-gradimento-coda";let fbBusy=false;
 async function postFb(row){const r=await fetch(C.url+"/rest/v1/gradimento",{method:"POST",headers:{apikey:C.anonKey,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});
   if(!r.ok&&r.status!==409){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}}
-function flushFb(){const q=store.get(QK);if(!q||typeof q!=="object"||fbBusy||!navigator.onLine)return;
-  postFb(q).then(()=>{try{localStorage.removeItem(QK)}catch(e){}if(!$("fine").hidden)fillSurvey()})
-   .catch(e=>{if(e.status>=400&&e.status<500&&e.status!==429){try{localStorage.removeItem(QK)}catch(x){}}})}
+/* coda delle risposte inviate senza rete: una per tour, ritentata al ritorno della rete, della scheda e ogni minuto */
+const coda=()=>{const q=store.get(QK);return Array.isArray(q)?q.filter(r=>r&&typeof r==="object"&&r.tour_slug):q&&typeof q==="object"?[q]:[]};
+const setCoda=a=>{if(a.length)store.set(QK,a);else try{localStorage.removeItem(QK)}catch(e){}};
+const inCoda=slug=>coda().some(r=>r.tour_slug===slug);
+let flushing=false;
+async function flushFb(){if(flushing||fbBusy)return;const q=coda();if(!q.length)return;flushing=true;
+  try{for(const row of q){
+    try{await postFb(row);setCoda(coda().filter(r=>r.tour_slug!==row.tour_slug))}
+    catch(e){if(e.status>=400&&e.status<500&&e.status!==429)setCoda(coda().filter(r=>r.tour_slug!==row.tour_slug));else break}
+  }}finally{flushing=false}
+  if(!$("fine").hidden)fillSurvey()}
 addEventListener("online",flushFb);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)flushFb()});
+setInterval(flushFb,60000);
 $("survey").onsubmit=async e=>{e.preventDefault();if(fbBusy)return;
   const f=$("survey"),voto=+(f.querySelector("[name=voto]:checked")?.value||0),cons=f.querySelector("[name=cons]:checked")?.value;
   if(!voto){$("fbMsg").textContent=t("fbNeed");return}
@@ -202,7 +212,7 @@ $("survey").onsubmit=async e=>{e.preventDefault();if(fbBusy)return;
   const btn=$("survey").querySelector("button[type=submit]");fbBusy=true;btn.disabled=true;$("fbMsg").textContent=t("fbSending");
   try{await postFb(row);store.set("tour-gradimento-"+slugNow,1);fillSurvey()}
   catch(err){
-    if(err.status==null){store.set(QK,row);store.set("tour-gradimento-"+slugNow,1);fillSurvey();$("fbMsg").textContent=t("fbQueued")}
+    if(err.status==null){setCoda([...coda().filter(r=>r.tour_slug!==row.tour_slug),row]);store.set("tour-gradimento-"+slugNow,1);fillSurvey();$("fbMsg").textContent=t("fbQueued")}
     else $("fbMsg").textContent=t("fbErr");
   }finally{fbBusy=false;if(!store.get("tour-gradimento-"+slugNow))btn.disabled=false}
 };
