@@ -155,6 +155,11 @@ export default {
       return (await consentito(env.LIMITE_SCANNER, ip, "scanner", url.pathname)) ? testo(404) : testo(429, { "retry-after": "60" });
     }
 
+    if (url.pathname === "/api/stato") {
+      // solo quale accesso è in uso, mai la chiave
+      const k = env.SUPABASE_SECRET_KEY;
+      return json({ accesso: !k ? "chiave-pubblica" : String(k).trim().startsWith("sb_secret_") ? "chiave-segreta" : "chiave-segreta-non-riconosciuta" }, 200, { "cache-control": "no-store" });
+    }
     if (url.pathname === "/api/tour" || url.pathname === "/api/tours") return api(request, env, ctx, url, ip);
     const f = FOTO.exec(url.pathname);
     if (f) return foto(request, env, ctx, url, ip, f[1]);
