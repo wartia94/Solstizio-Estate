@@ -101,6 +101,9 @@ function renderHome(){
   $("museo").textContent=T.museo||"";
   $("titolo").textContent=T.titolo||"Tour";
   $("intro").textContent=T.intro||"";
+  // testata: la prima foto d'epoca del tour fa da sfondo, velata di verde
+  const f=T.tappe.find(s=>s.immagine&&!s.rotta&&/^https:\/\/[^"'()\\\s]+$/i.test(s.immagine));
+  document.querySelector("#home header").style.setProperty("--testata",f?`url("${f.immagine}")`:"none");
   const done=T.tappe.filter((s,i)=>seen.has(sid(s,i))).length;
   $("meta").innerHTML=`<span><b>${T.tappe.length}</b> ${t("stops")}</span>${minutes()?`<span>${t("about")} <b>${minutes()}</b> ${t("minutes")}</span>`:""}<span><b>${done}</b> ${t("viewed")}</span>`;
   $("list").innerHTML=T.tappe.map((s,i)=>`<li class="${seen.has(sid(s,i))?"done":""}"><a href="#${sid(s,i)}">
