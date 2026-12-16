@@ -161,15 +161,20 @@ $("addStop").onclick=once(async()=>{if(!tour?.id||!leaveOk())return;dirty=false;
 });
 
 const OK_TYPES=["image/jpeg","image/png","image/webp"];
+// ogni foto viene ridisegnata e salvata di nuovo: così spariscono i dati nascosti del file
+// (posizione GPS, nome dell'autore, modello del telefono, data di scatto)
 async function shrink(f,max=1600){
-  try{const bmp=await createImageBitmap(f);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
-    if(k===1&&f.size<600*1024&&OK_TYPES.includes(f.type))return f;
-    const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
-    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-    const b=await new Promise(r=>c.toBlob(r,"image/webp",.85));
-    return b&&(b.size<f.size||!OK_TYPES.includes(f.type))?new File([b],"foto.webp",{type:"image/webp"}):f}catch(e){return f}}
+  const bmp=await createImageBitmap(f);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
+  const enc=(ty,q)=>new Promise(r=>c.toBlob(r,ty,q));
+  let b=await enc("image/webp",.9);
+  if(!b||b.type!=="image/webp")b=await enc("image/jpeg",.92); // Safari non sa salvare in WebP
+  if(!b||!b.size||!OK_TYPES.includes(b.type))throw new Error("conversione non riuscita");
+  return new File([b],b.type==="image/webp"?"foto.webp":"foto.jpg",{type:b.type})}
 $("s_file").onchange=async e=>{let f=e.target.files[0];if(!f)return;
-  f=await shrink(f);
+  if(!OK_TYPES.includes(f.type)){toast("Formato non supportato: usa una foto JPG, PNG o WebP");e.target.value="";return}
+  try{f=await shrink(f)}catch(err){toast("Non riesco a preparare questa foto: prova a salvarla di nuovo come JPG e ricaricala");e.target.value="";return}
   if(!OK_TYPES.includes(f.type)){toast("Formato non supportato: usa una foto JPG, PNG o WebP");e.target.value="";return}
   if(f.size>5*1024*1024){toast("La foto supera i 5 MB anche dopo la riduzione");e.target.value="";return}
   pendingFile=f;removeImg=false;dirty=true;showImg(URL.createObjectURL(f));licCheck()};
@@ -205,4 +210,24 @@ $("delStop").onclick=once(async()=>{if(!stop||!await ask(`Eliminare la tappa "${
 
 captcha.mount($("cf"));
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==="INITIAL_SESSION"||ev==="SIGNED_IN"||ev==="SIGNED_OUT")setTimeout(()=>session(s),0)});
+
+/* uscita automatica: dopo 30 minuti senza usare la pagina l'accesso si chiude da solo
+   (se ci sono modifiche non salvate si aspetta, per non farle perdere) */
+const INATTIVO=30*60*1000;let ultimo=Date.now();
+for(const ev of ["pointerdown","keydown","input","scroll"])addEventListener(ev,()=>{ultimo=Date.now()},{passive:true,capture:true});
+setInterval(()=>{
+  if(!curUser||Date.now()-ultimo<INATTIVO||(dirty&&stop)||tourDirty)return;
+  sb.auth.signOut().then(()=>toast("Accesso chiuso dopo 30 minuti di inattività"),()=>{});
+},60*1000);
+
+/* copia di sicurezza: tutti i tour e le tappe (testi, crediti, percorsi delle foto) in un file JSON */
+$("backup").onclick=once(async()=>{
+  const [a,b]=await Promise.all([sb.from("tours").select("*").order("created_at"),sb.from("tappe").select("*").order("ordine")]);
+  if(a.error||b.error)return fail(a.error||b.error);
+  const dati={creato:new Date().toISOString(),nota:"Copia di sicurezza dei contenuti. Le foto restano nell'archivio Supabase: qui c'è solo il loro percorso.",
+    tours:(a.data||[]).map(x=>({...x,tappe:(b.data||[]).filter(s=>s.tour_id===x.id)}))};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(dati,null,2)],{type:"application/json"}));
+  const l=document.createElement("a");l.href=url;l.download=`copia-tour-${new Date().toISOString().slice(0,10)}.json`;document.body.append(l);l.click();l.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);toast("Copia di sicurezza scaricata: conservala in un posto sicuro");
+});
 }
