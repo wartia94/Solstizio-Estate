@@ -98,6 +98,24 @@ ol.stops:before{content:"";position:absolute;left:23px;top:24px;bottom:24px;widt
 .end{text-align:center;padding:40px 0}
 .end h2{font-size:40px;margin:12px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+/* sezioni */
+.vis{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sezioni{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 6px}
+.sez{position:relative;display:block;padding:0;border:0;border-radius:4px;overflow:hidden;aspect-ratio:4/3;background:var(--wall);color:#fff;text-align:left;min-height:0}
+.sez:disabled{opacity:.55;cursor:default}
+.sez-fig{position:absolute;inset:0}.sez-fig svg,.sez-fig .foto{display:block;width:100%;height:100%}
+.sez-txt{position:absolute;inset:auto 0 0 0;padding:30px 10px 9px;background:linear-gradient(180deg,transparent,rgba(20,24,12,.85) 55%);display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline}
+.sez-txt b{grid-row:span 2;font-family:Oswald,"Arial Narrow",sans-serif;font-size:26px;line-height:1;color:#e2c15a}
+.sez-txt strong{font-family:Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.03em;font-size:15px;line-height:1.15}
+.sez-txt small{font-size:13px;opacity:.85}
+.sez:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sez-h{padding:26px 0 4px 0;position:relative;z-index:1;background:var(--bg);scroll-margin-top:12px}
+.sez-h h2{font-size:22px;display:flex;gap:10px;align-items:baseline;outline:none}
+.sez-h h2 span{color:var(--gold)}
+.sez-h p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.cit{margin:22px 0;padding:4px 0 4px 18px;border-left:4px solid var(--wall2)}
+.cit blockquote{margin:0;font-style:italic;font-size:1.08em}.cit blockquote p{margin:.4em 0}
+.cit figcaption{color:var(--soft);font-size:14px;margin-top:6px}.cit figcaption:before{content:"— "}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* deterrenti: niente selezione, niente menu di salvataggio, filigrana sulle immagini, sfocatura quando la pagina è in secondo piano */
@@ -128,6 +146,7 @@ html.velato main{filter:blur(22px);transition:filter .1s}
   </header>
   <div class="wrap">
     <p class="sample" id="status" role="status"><span data-i="loading">Caricamento del tour…</span></p>
+    <nav class="sezioni" id="sezioni" aria-label="Sezioni" hidden></nav>
     <ol class="stops" id="list"></ol>
     <div class="start">
       <button class="primary" id="go">Inizia il tour</button>

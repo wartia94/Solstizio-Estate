@@ -51,7 +51,7 @@ const NAMES={en:"Inglese",de:"Tedesco",fr:"Francese",es:"Spagnolo",sl:"Sloveno",
 const langsOf=v=>String(v||"").toLowerCase().split(/[\s,;]+/).filter((l,i,a)=>/^[a-z]{2}$/.test(l)&&l!=="it"&&a.indexOf(l)===i).slice(0,6);
 const lname=l=>NAMES[l]||l.toUpperCase();
 const trField=(id,label,val,area)=>`<label for="${id}">${esc(label)}</label>${area?`<textarea id="${id}" style="min-height:90px">${esc(val)}</textarea>`:`<input id="${id}" value="${esc(val)}">`}`;
-const TF=[["titolo","Titolo"],["sala","Luogo"],["descrizione","Descrizione",1],["curiosita","Curiosità",1],["credito_nota","Nota sulla fonte"]];
+const TF=[["titolo","Titolo"],["sala","Luogo"],["descrizione","Descrizione",1],["citazione","Citazione",1],["curiosita","Curiosità",1],["credito_nota","Nota sulla fonte"]];
 function tourLangs(){return langsOf($("t_langs").value)}
 function renderTourTr(){
   const keep={};document.querySelectorAll("#t_tr [id^=tt_]").forEach(e=>{keep[e.id]=e.value});
@@ -67,7 +67,10 @@ function renderStopTr(){
 }
 function fillTour(){tourDirty=false;
   const t=tour||{};
-  $("t_museo").value=t.museo||"";$("t_slug").value=t.slug||"";$("t_titolo").value=t.titolo||"";$("t_intro").value=t.intro||"";$("t_pub").checked=!!t.pubblicato;$("t_langs").value=(t.lingue_extra||[]).join(", ");$("t_tr").innerHTML="";renderTourTr();
+  $("t_museo").value=t.museo||"";$("t_slug").value=t.slug||"";$("t_titolo").value=t.titolo||"";$("t_intro").value=t.intro||"";$("t_pub").checked=!!t.pubblicato;
+  const zs=Array.isArray(t.sezioni)?t.sezioni:[];
+  for(let i=1;i<=4;i++){const z=zs[i-1]||{};$(`z${i}_t`).value=z.titolo||"";$(`z${i}_d`).value=z.descrizione||"";$(`z${i}_g`).value=["trincea","bunker","galleria","fiume","reticolato"].includes(z.disegno)?z.disegno:"trincea";
+    $("s_sez").options[i].textContent=`${i} · ${z.titolo||"(senza titolo)"}`}$("t_langs").value=(t.lingue_extra||[]).join(", ");$("t_tr").innerHTML="";renderTourTr();
   $("t_link").textContent=t.slug?new URL("./",location.href).href+(t.slug===C.tour?"":"?tour="+encodeURIComponent(t.slug)):"—";
   $("delTour").hidden=!t.id;
 }
@@ -92,7 +95,7 @@ function renderStops(){
   $("addStop").disabled=!tour?.id;
 }
 
-const F={titolo:"s_titolo",sala:"s_sala",durata_min:"s_durata",descrizione:"s_descr",curiosita:"s_curio",disegno:"s_dis",
+const F={titolo:"s_titolo",sala:"s_sala",durata_min:"s_durata",descrizione:"s_descr",curiosita:"s_curio",disegno:"s_dis",sezione:"s_sez",citazione:"s_cit",citazione_autore:"s_citaut",
   credito_tipo:"c_tipo",credito_licenza:"c_lic",credito_autore:"c_autore",credito_opera:"c_opera",credito_editore:"c_editore",credito_anno:"c_anno",credito_pagina:"c_pagina",credito_nota:"c_nota"};
 
 let dirty=false;
@@ -129,7 +132,8 @@ $("t_slug").oninput=()=>{$("t_slug").value=$("t_slug").value.toLowerCase().repla
 $("fTour").onsubmit=once(async e=>{e.preventDefault();
   const ls=tourLangs(),trs={...(tour?.traduzioni||{})};
   for(const l of ls){const o={titolo:nul($(`tt_${l}_titolo`)?.value),intro:nul($(`tt_${l}_intro`)?.value)};trs[l]=Object.fromEntries(Object.entries(o).filter(([,v])=>v))}
-  const row={museo:$("t_museo").value.trim(),slug:$("t_slug").value.trim(),titolo:$("t_titolo").value.trim(),intro:nul($("t_intro").value),pubblicato:$("t_pub").checked,lingue_extra:ls,traduzioni:trs};
+  const row={museo:$("t_museo").value.trim(),slug:$("t_slug").value.trim(),titolo:$("t_titolo").value.trim(),intro:nul($("t_intro").value),pubblicato:$("t_pub").checked,lingue_extra:ls,traduzioni:trs,
+    sezioni:[1,2,3,4].map(i=>({titolo:$(`z${i}_t`).value.trim(),descrizione:$(`z${i}_d`).value.trim(),disegno:$(`z${i}_g`).value}))};
   const q=tour?.id?sb.from("tours").update(row).eq("id",tour.id).select().single():sb.from("tours").insert(row).select().single();
   const {data,error}=await q;if(error)return fail(error.code==="23505"?"indirizzo breve già usato da un altro tour":error.code==="23514"?"un campo non è valido o è troppo lungo":error);
   if(!data)return fail("nessuna riga salvata: esci e rientra");
@@ -174,6 +178,7 @@ $("c_lic").oninput=licCheck;
 
 $("fStop").onsubmit=once(async e=>{e.preventDefault();if(!stop)return;const me=stop;
   const row={};for(const [k,el] of Object.entries(F))row[k]=nul($(el).value);
+  row.sezione=row.sezione==null?null:+row.sezione;
   row.durata_min=row.durata_min==null?null:Math.max(0,parseInt(row.durata_min,10)||0);
   const cols=$("s_col").value.split(/[,\s]+/).filter(c=>/^#[0-9a-f]{3,8}$/i.test(c));row.colori=cols.length?cols:null;
   const trs={...(stop.traduzioni||{})};

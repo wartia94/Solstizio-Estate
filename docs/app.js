@@ -1,16 +1,16 @@
 {
 const L={
  it:{install:"Installa l'app",iosHint:"Per installarla: tocca Condividi e poi \"Aggiungi alla schermata Home\".",fbTitle:"Ti è piaciuta la visita?",fbVote:"Il tuo voto",fbRec:"La consiglieresti a un amico?",yes:"Sì",no:"No",fbFav:"La tappa che ti è piaciuta di più",fbNone:"Nessuna in particolare",fbCmt:"Un commento (facoltativo)",fbPrivacy:"Le risposte sono anonime. Non scrivere nomi, email o altri dati personali.",fbSend:"Invia",fbNeed:"Scegli un voto da 1 a 5 stelle.",fbThanks:"Grazie, la tua risposta è stata registrata.",fbErr:"Invio non riuscito: riprova più tardi.",fbSending:"Invio in corso…",fbQueued:"Sei senza connessione: la risposta è salvata e verrà inviata appena torna la rete.",veil:"Contenuto protetto: tocca qui o torna sulla pagina per continuare.",net:"Nessuna connessione, e il tour non è ancora salvato su questo dispositivo. Riprova quando hai campo.",v1:"1 stella",v2:"2 stelle",v3:"3 stelle",v4:"4 stelle",v5:"5 stelle",name:"Italiano",loading:"Caricamento del tour…",reset:"Azzera progresso",list:"← Elenco",backList:"Torna all'elenco",seen:"Ho visto questa tappa",prev:"← Precedente",next:"Successiva →",finish:"Termina il tour →",done:"Tour completato",thanks:"Grazie della visita",
-   stops:"tappe",about:"circa",minutes:"minuti",viewed:"viste",start:"Inizia il tour",again:"Rivedi dalla prima tappa",resume:n=>"Riprendi dalla tappa "+n,pos:(i,n)=>`Tappa ${i} di ${n}`,know:"Lo sapevi?",image:"Immagine",
+   secs:"Sezioni del tour",soon:"Tappe in arrivo",other:"Altre tappe",stop1:"tappa",stops:"tappe",about:"circa",minutes:"minuti",viewed:"viste",start:"Inizia il tour",again:"Rivedi dalla prima tappa",resume:n=>"Riprendi dalla tappa "+n,pos:(i,n)=>`Tappa ${i} di ${n}`,know:"Lo sapevi?",image:"Immagine",
    summary:(a,b)=>`Hai visto ${a} tappe su ${b}.`,error:"Impossibile caricare il tour",retry:"Riprova",offline:"Tour salvato su questo dispositivo: funziona anche senza connessione."},
  en:{install:"Install the app",iosHint:"To install it: tap Share, then \"Add to Home Screen\".",fbTitle:"Did you enjoy the visit?",fbVote:"Your rating",fbRec:"Would you recommend it to a friend?",yes:"Yes",no:"No",fbFav:"The stop you liked most",fbNone:"None in particular",fbCmt:"A comment (optional)",fbPrivacy:"Answers are anonymous. Please do not write names, emails or other personal data.",fbSend:"Send",fbNeed:"Choose a rating from 1 to 5 stars.",fbThanks:"Thank you, your answer has been recorded.",fbErr:"Sending failed: please try again later.",fbSending:"Sending…",fbQueued:"You are offline: your answer is saved and will be sent as soon as you are back online.",veil:"Protected content: tap here or return to the page to continue.",net:"No connection, and the tour is not saved on this device yet. Try again when you have signal.",v1:"1 star",v2:"2 stars",v3:"3 stars",v4:"4 stars",v5:"5 stars",name:"English",loading:"Loading the tour…",reset:"Reset progress",list:"← List",backList:"Back to the list",seen:"I have seen this stop",prev:"← Previous",next:"Next →",finish:"Finish the tour →",done:"Tour completed",thanks:"Thank you for visiting",
-   stops:"stops",about:"about",minutes:"minutes",viewed:"seen",start:"Start the tour",again:"See again from the first stop",resume:n=>"Resume from stop "+n,pos:(i,n)=>`Stop ${i} of ${n}`,know:"Did you know?",image:"Image",
+   secs:"Tour sections",soon:"Stops coming soon",other:"Other stops",stop1:"stop",stops:"stops",about:"about",minutes:"minutes",viewed:"seen",start:"Start the tour",again:"See again from the first stop",resume:n=>"Resume from stop "+n,pos:(i,n)=>`Stop ${i} of ${n}`,know:"Did you know?",image:"Image",
    summary:(a,b)=>`You saw ${a} of ${b} stops.`,error:"Could not load the tour",retry:"Try again",offline:"Tour saved on this device: it also works without a connection."},
  de:{install:"App installieren",iosHint:"Zum Installieren: Teilen antippen, dann \"Zum Home-Bildschirm\".",fbTitle:"Hat Ihnen der Besuch gefallen?",fbVote:"Ihre Bewertung",fbRec:"Würden Sie ihn weiterempfehlen?",yes:"Ja",no:"Nein",fbFav:"Die Station, die Ihnen am besten gefallen hat",fbNone:"Keine bestimmte",fbCmt:"Ein Kommentar (optional)",fbPrivacy:"Die Antworten sind anonym. Bitte keine Namen, E-Mails oder andere persönliche Daten angeben.",fbSend:"Senden",fbNeed:"Wählen Sie eine Bewertung von 1 bis 5 Sternen.",fbThanks:"Danke, Ihre Antwort wurde gespeichert.",fbErr:"Senden fehlgeschlagen: bitte später erneut versuchen.",fbSending:"Wird gesendet…",fbQueued:"Sie sind offline: Ihre Antwort ist gespeichert und wird gesendet, sobald wieder eine Verbindung besteht.",veil:"Geschützter Inhalt: hier tippen oder zur Seite zurückkehren, um fortzufahren.",net:"Keine Verbindung, und der Rundgang ist noch nicht auf diesem Gerät gespeichert. Bitte erneut versuchen, wenn Empfang besteht.",v1:"1 Stern",v2:"2 Sterne",v3:"3 Sterne",v4:"4 Sterne",v5:"5 Sterne",name:"Deutsch",loading:"Rundgang wird geladen…",reset:"Fortschritt zurücksetzen",list:"← Liste",backList:"Zurück zur Liste",seen:"Diese Station habe ich gesehen",prev:"← Zurück",next:"Weiter →",finish:"Rundgang beenden →",done:"Rundgang abgeschlossen",thanks:"Danke für Ihren Besuch",
-   stops:"Stationen",about:"etwa",minutes:"Minuten",viewed:"gesehen",start:"Rundgang starten",again:"Von der ersten Station ansehen",resume:n=>"Weiter bei Station "+n,pos:(i,n)=>`Station ${i} von ${n}`,know:"Wussten Sie schon?",image:"Bild",
+   secs:"Abschnitte der Tour",soon:"Stationen folgen",other:"Weitere Stationen",stop1:"Station",stops:"Stationen",about:"etwa",minutes:"Minuten",viewed:"gesehen",start:"Rundgang starten",again:"Von der ersten Station ansehen",resume:n=>"Weiter bei Station "+n,pos:(i,n)=>`Station ${i} von ${n}`,know:"Wussten Sie schon?",image:"Bild",
    summary:(a,b)=>`Sie haben ${a} von ${b} Stationen gesehen.`,error:"Der Rundgang konnte nicht geladen werden",retry:"Erneut versuchen",offline:"Rundgang auf diesem Gerät gespeichert: funktioniert auch ohne Verbindung."},
  fr:{install:"Installer l'application",iosHint:"Pour l'installer : touchez Partager, puis \"Sur l'écran d'accueil\".",fbTitle:"La visite vous a plu ?",fbVote:"Votre note",fbRec:"La recommanderiez-vous à un ami ?",yes:"Oui",no:"Non",fbFav:"L'étape que vous avez préférée",fbNone:"Aucune en particulier",fbCmt:"Un commentaire (facultatif)",fbPrivacy:"Les réponses sont anonymes. N'écrivez pas de noms, d'e-mails ni d'autres données personnelles.",fbSend:"Envoyer",fbNeed:"Choisissez une note de 1 à 5 étoiles.",fbThanks:"Merci, votre réponse a été enregistrée.",fbErr:"Échec de l'envoi : réessayez plus tard.",fbSending:"Envoi en cours…",fbQueued:"Vous êtes hors ligne : votre réponse est enregistrée et sera envoyée dès le retour de la connexion.",veil:"Contenu protégé : touchez ici ou revenez sur la page pour continuer.",net:"Pas de connexion, et la visite n'est pas encore enregistrée sur cet appareil. Réessayez quand vous aurez du réseau.",v1:"1 étoile",v2:"2 étoiles",v3:"3 étoiles",v4:"4 étoiles",v5:"5 étoiles",name:"Français",loading:"Chargement de la visite…",reset:"Réinitialiser",list:"← Liste",backList:"Retour à la liste",seen:"J'ai vu cette étape",prev:"← Précédente",next:"Suivante →",finish:"Terminer la visite →",done:"Visite terminée",thanks:"Merci de votre visite",
-   stops:"étapes",about:"environ",minutes:"minutes",viewed:"vues",start:"Commencer la visite",again:"Revoir depuis la première étape",resume:n=>"Reprendre à l'étape "+n,pos:(i,n)=>`Étape ${i} sur ${n}`,know:"Le saviez-vous ?",image:"Image",
+   secs:"Sections de la visite",soon:"Étapes à venir",other:"Autres étapes",stop1:"étape",stops:"étapes",about:"environ",minutes:"minutes",viewed:"vues",start:"Commencer la visite",again:"Revoir depuis la première étape",resume:n=>"Reprendre à l'étape "+n,pos:(i,n)=>`Étape ${i} sur ${n}`,know:"Le saviez-vous ?",image:"Image",
    summary:(a,b)=>`Vous avez vu ${a} étapes sur ${b}.`,error:"Impossible de charger la visite",retry:"Réessayer",offline:"Visite enregistrée sur cet appareil : elle fonctionne aussi sans connexion."}};
 const NAMES={it:"Italiano",en:"English",de:"Deutsch",fr:"Français",es:"Español",sl:"Slovenščina",hr:"Hrvatski",pl:"Polski",nl:"Nederlands",pt:"Português"};
 let RAW=null,lang=(()=>{try{const w=[JSON.parse(localStorage.getItem("tour-lingua")||"null"),...(navigator.languages||[navigator.language||""])].map(l=>String(l||"").slice(0,2).toLowerCase());return w.find(l=>L[l])||"it"}catch(e){return "it"}})();
@@ -105,10 +105,20 @@ function renderHome(){
   const f=T.tappe.find(s=>s.immagine&&!s.rotta&&/^https:\/\/[^"'()\\\s]+$/i.test(s.immagine));
   document.querySelector("#home header").style.setProperty("--testata",f?`url("${f.immagine}")`:"none");
   const done=T.tappe.filter((s,i)=>seen.has(sid(s,i))).length;
-  $("meta").innerHTML=`<span><b>${T.tappe.length}</b> ${t("stops")}</span>${minutes()?`<span>${t("about")} <b>${minutes()}</b> ${t("minutes")}</span>`:""}<span><b>${done}</b> ${t("viewed")}</span>`;
-  $("list").innerHTML=T.tappe.map((s,i)=>`<li class="${seen.has(sid(s,i))?"done":""}"><a href="#${sid(s,i)}">
+  $("meta").innerHTML=`<span><b>${T.tappe.length}</b> ${t(T.tappe.length===1?"stop1":"stops")}</span>${minutes()?`<span>${t("about")} <b>${minutes()}</b> ${t("minutes")}</span>`:""}<span><b>${done}</b> ${t("viewed")}</span>`;
+  $("sezioni").hidden=!T.sezioni.length;$("sezioni").setAttribute("aria-label",t("secs"));
+  $("sezioni").innerHTML=T.sezioni.length?`<h2 class="vis">${esc(t("secs"))}</h2>`+T.sezioni.map(z=>{
+    const tt=T.tappe.filter(s=>s.sezione===z.n),f=tt.find(s=>s.immagine&&!s.rotta);
+    const fig=f?art(f):art({titolo:z.titolo,disegno:z.disegno||tt[0]?.disegno});
+    return `<button class="sez" data-sez="${z.n}" ${tt.length?"":"disabled"}><span class="sez-fig">${fig}</span>
+      <span class="sez-txt"><b>${z.n}</b><strong>${esc(z.titolo)}</strong><small>${tt.length?tt.length+" "+esc(t(tt.length===1?"stop1":"stops")):esc(t("soon"))}</small></span></button>`}).join(""):"";
+  let prevSez;
+  $("list").innerHTML=T.tappe.map((s,i)=>{let h="";
+    if(T.sezioni.length&&s.sezione!==prevSez){prevSez=s.sezione;const z=T.sezioni.find(q=>q.n===s.sezione);
+      h=`<li class="sez-h" id="sez-${s.sezione||0}"><h2 tabindex="-1">${z?`<span>${z.n}</span>${esc(z.titolo)}`:esc(t("other"))}</h2>${z?.descrizione?`<p>${esc(z.descrizione)}</p>`:""}</li>`}
+    return h+`<li class="${seen.has(sid(s,i))?"done":""}"><a href="#${sid(s,i)}">
     <span class="num">${i+1}</span><span><h3>${esc(s.titolo)}</h3><small>${esc(s.sala||"")}${s.durata?" · "+esc(s.durata)+" min":""}</small></span>
-    <span class="thumb">${art(s)}</span></a></li>`).join("");
+    <span class="thumb">${art(s)}</span></a></li>`}).join("");
   const firstOpen=T.tappe.findIndex((s,i)=>!seen.has(sid(s,i)));
   $("go").textContent=done===0?t("start"):firstOpen<0?t("again"):t("resume")(firstOpen+1);
   prog();checkFoto();
@@ -119,9 +129,10 @@ function renderStop(i){
   cur=i;const s=T.tappe[i],n=T.tappe.length;
   $("pos").textContent=t("pos")(i+1,n);
   $("hero").innerHTML=art(s);
-  $("room").textContent=[s.sala,s.durata?s.durata+" min":""].filter(Boolean).join(" · ");
+  $("room").textContent=[T.sezioni.find(z=>z.n===s.sezione)?.titolo,s.sala,s.durata?s.durata+" min":""].filter(Boolean).join(" · ");
   $("sTitle").textContent=s.titolo;
   $("sBody").innerHTML=String(s.descrizione||"").split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("")
+    +(s.citazione?`<figure class="cit"><blockquote>${String(s.citazione).split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("")}</blockquote>${s.citAutore?`<figcaption>${esc(s.citAutore)}</figcaption>`:""}</figure>`:"")
     +(s.curiosita?`<div class="note"><b>${esc(t("know"))}</b>${esc(s.curiosita)}</div>`:"")+credit(s.credito);
   $("seen").checked=seen.has(sid(s,i));
   $("prev").disabled=i===0;
@@ -140,6 +151,8 @@ function route(){
 function go(i){location.hash=i>=T.tappe.length?"fine":sid(T.tappe[i],i)}
 function mark(i,v){const k=sid(T.tappe[i],i);v?seen.add(k):seen.delete(k);store.set(SEEN,[...seen])}
 
+$("sezioni").onclick=e=>{const b=e.target.closest(".sez");if(!b||b.disabled)return;
+  const h=document.getElementById("sez-"+b.dataset.sez);if(h){h.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});h.querySelector("h2").focus({preventScroll:true})}};
 $("go").onclick=()=>{const f=T.tappe.findIndex((s,i)=>!seen.has(sid(s,i)));go(f<0?0:f)};
 $("reset").onclick=()=>{seen.clear();store.set(SEEN,[]);renderHome()};
 $("toList").onclick=()=>{location.hash="elenco"};
@@ -157,8 +170,19 @@ const C=window.TOUR_CONFIG||{};
 function build(){
   const r=RAW,img=r.img,tr=(o,k)=>{const v=o.traduzioni?.[lang]?.[k];return typeof v==="string"&&v.trim()?v:o[k]};
   T={museo:r.museo,titolo:tr(r,"titolo"),intro:tr(r,"intro"),tappe:r.tappe.map(x=>({id:x.id,base:x.titolo,titolo:tr(x,"titolo"),sala:tr(x,"sala"),durata:x.durata_min,descrizione:tr(x,"descrizione"),curiosita:tr(x,"curiosita"),
+    citazione:tr(x,"citazione"),citAutore:x.citazione_autore||"",sezione:x.sezione>=1&&x.sezione<=4?+x.sezione:null,
     disegno:x.disegno,colori:x.colori,immagine:img(x.immagine_path),
     credito:x.credito_tipo||x.credito_autore||x.credito_licenza?{tipo:x.credito_tipo,autore:x.credito_autore,opera:x.credito_opera,editore:x.credito_editore,anno:x.credito_anno,pagina:x.credito_pagina,licenza:x.credito_licenza,nota:tr(x,"credito_nota")}:null}))};
+  // sezioni: al massimo 4, titoli tradotti in traduzioni[lingua].sezioni[n]
+  const ts=r.traduzioni?.[lang]?.sezioni;
+  T.sezioni=(Array.isArray(r.sezioni)?r.sezioni:[]).slice(0,4).map((z,k)=>({n:k+1,
+    titolo:(typeof ts?.[k]?.titolo==="string"&&ts[k].titolo.trim())||String(z?.titolo||"").trim()||"—",
+    descrizione:(typeof ts?.[k]?.descrizione==="string"&&ts[k].descrizione.trim())||String(z?.descrizione||""),
+    disegno:z?.disegno})).filter(z=>z.titolo!=="—"||T.tappe.some(s=>s.sezione===z.n));
+  // il percorso segue l'ordine delle sezioni, e dentro ogni sezione l'ordine delle tappe
+  const ok=new Set(T.sezioni.map(z=>z.n));
+  T.tappe.forEach(s=>{if(!ok.has(s.sezione))s.sezione=null});
+  T.tappe=T.tappe.map((s,k)=>[s,k]).sort((a,b)=>(a[0].sezione||9)-(b[0].sezione||9)||a[1]-b[1]).map(x=>x[0]);
   document.title=T.titolo;applyStatic();
 }
 /* offline: registra il service worker e scarica le foto del tour */
@@ -176,13 +200,13 @@ async function load(){
   const slug=new URLSearchParams(location.search).get("tour")||C.tour||"battaglia-del-solstizio";
   slugNow=slug;
   if(!C.url||!C.anonKey)throw new Error("Supabase non configurato")
-  const q=`${C.url}/rest/v1/tours?slug=eq.${encodeURIComponent(slug)}&select=museo,titolo,intro,lingua,lingue_extra,traduzioni,tappe(*)&tappe.order=ordine`;
+  const q=`${C.url}/rest/v1/tours?slug=eq.${encodeURIComponent(slug)}&select=museo,titolo,intro,lingua,lingue_extra,traduzioni,sezioni,tappe(*)&tappe.order=ordine`;
   const r=await fetch(q,{headers:{apikey:C.anonKey}});
   if(!r.ok)throw new Error("HTTP "+r.status);
   const d=await r.json().catch(()=>null),t=Array.isArray(d)?d[0]:null;
   if(!t||typeof t!=="object")throw new Error("tour non trovato");
   const txt=v=>typeof v==="string"?v:v==null?"":String(v);
-  t.tappe=(Array.isArray(t.tappe)?t.tappe:[]).filter(x=>x&&typeof x==="object").map(x=>({...x,titolo:txt(x.titolo)||"—",sala:txt(x.sala),descrizione:txt(x.descrizione),curiosita:txt(x.curiosita),
+  t.tappe=(Array.isArray(t.tappe)?t.tappe:[]).filter(x=>x&&typeof x==="object").map(x=>({...x,titolo:txt(x.titolo)||"—",sala:txt(x.sala),descrizione:txt(x.descrizione),curiosita:txt(x.curiosita),citazione:txt(x.citazione),citazione_autore:txt(x.citazione_autore),
     durata_min:Number.isFinite(+x.durata_min)&&+x.durata_min>0?Math.min(600,Math.round(+x.durata_min)):null,colori:Array.isArray(x.colori)?x.colori:null,
     immagine_path:typeof x.immagine_path==="string"?x.immagine_path:"",traduzioni:x.traduzioni&&typeof x.traduzioni==="object"?x.traduzioni:{}}));
   if(!t.tappe.length)throw new Error("tour senza tappe");

@@ -56,6 +56,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);max-width:420px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sezrow{display:grid;grid-template-columns:28px 1fr 1.4fr 130px;gap:8px;align-items:center;margin:6px 0}.sezrow .n{font-weight:700;text-align:center}@media(max-width:640px){.sezrow{grid-template-columns:28px 1fr}.sezrow input:nth-of-type(2),.sezrow select{grid-column:2}}
 </style>
 </head>
 <body>
@@ -112,6 +113,14 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
           </div>
           <label for="t_titolo">Titolo</label><input id="t_titolo" required maxlength="200">
           <label for="t_intro">Introduzione</label><textarea id="t_intro" style="min-height:80px" maxlength="5000"></textarea>
+          <fieldset>
+            <legend>Le 4 sezioni in testa alla pagina</legend>
+            <p class="hint">Ogni tappa si assegna a una sezione dalla sua scheda. Una sezione senza titolo e senza tappe non viene mostrata. Il disegno compare se nessuna tappa della sezione ha una foto.</p>
+            <div class="sezrow"><span class="n">1</span><input id="z1_t" maxlength="80" aria-label="Titolo sezione 1" placeholder="Titolo sezione 1"><input id="z1_d" maxlength="200" aria-label="Descrizione sezione 1" placeholder="Breve descrizione"><select id="z1_g" aria-label="Disegno sezione 1"><option value="trincea">Trincea</option><option value="bunker">Bunker</option><option value="galleria">Galleria</option><option value="fiume">Fiume (Piave)</option><option value="reticolato">Reticolato</option></select></div>
+            <div class="sezrow"><span class="n">2</span><input id="z2_t" maxlength="80" aria-label="Titolo sezione 2" placeholder="Titolo sezione 2"><input id="z2_d" maxlength="200" aria-label="Descrizione sezione 2" placeholder="Breve descrizione"><select id="z2_g" aria-label="Disegno sezione 2"><option value="trincea">Trincea</option><option value="bunker">Bunker</option><option value="galleria">Galleria</option><option value="fiume">Fiume (Piave)</option><option value="reticolato">Reticolato</option></select></div>
+            <div class="sezrow"><span class="n">3</span><input id="z3_t" maxlength="80" aria-label="Titolo sezione 3" placeholder="Titolo sezione 3"><input id="z3_d" maxlength="200" aria-label="Descrizione sezione 3" placeholder="Breve descrizione"><select id="z3_g" aria-label="Disegno sezione 3"><option value="trincea">Trincea</option><option value="bunker">Bunker</option><option value="galleria">Galleria</option><option value="fiume">Fiume (Piave)</option><option value="reticolato">Reticolato</option></select></div>
+            <div class="sezrow"><span class="n">4</span><input id="z4_t" maxlength="80" aria-label="Titolo sezione 4" placeholder="Titolo sezione 4"><input id="z4_d" maxlength="200" aria-label="Descrizione sezione 4" placeholder="Breve descrizione"><select id="z4_g" aria-label="Disegno sezione 4"><option value="trincea">Trincea</option><option value="bunker">Bunker</option><option value="galleria">Galleria</option><option value="fiume">Fiume (Piave)</option><option value="reticolato">Reticolato</option></select></div>
+          </fieldset>
           <label for="t_langs">Lingue aggiuntive</label><input id="t_langs" placeholder="en, de, fr">
           <p class="hint">Codici di due lettere separati da virgola (en inglese, de tedesco, fr francese, es spagnolo…). La lingua principale è l'italiano. Le parti non tradotte restano in italiano.</p>
           <div id="t_tr"></div>
@@ -128,6 +137,10 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
           </div>
           <label for="s_descr">Descrizione</label><textarea id="s_descr" maxlength="20000"></textarea>
           <p class="hint">Ogni riga diventa un paragrafo.</p>
+          <label for="s_sez">Sezione</label><select id="s_sez"><option value="">Nessuna sezione</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+          <label for="s_cit">Citazione</label><textarea id="s_cit" style="min-height:70px" maxlength="3000" placeholder="Brano di un diario, di una lettera o di una testimonianza"></textarea>
+          <label for="s_citaut">Chi lo ha scritto e dove</label><input id="s_citaut" maxlength="300" placeholder="Nome, ruolo, fonte (es. lettera del 16 giugno 1918)">
+          <p class="hint">Riporta la citazione fra le parole esatte della fonte e indica sempre l'autore e da dove è tratta.</p>
           <label for="s_curio">Curiosità ("Lo sapevi?")</label><textarea id="s_curio" style="min-height:70px"></textarea>
 
           <fieldset>
