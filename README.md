@@ -1,5 +1,7 @@
 # Battaglia del Solstizio · Tour guidato
 
+Sito pubblicato: https://solstizio-estate.turni-reparto.workers.dev/ · QR: https://solstizio-estate.turni-reparto.workers.dev/qr
+
 Webapp mobile per visite guidate: elenco di tappe numerate, scheda per ogni tappa con immagine,
 descrizione, curiosità e credito dell'immagine (fonte e licenza), navigazione avanti/indietro e progresso.
 
@@ -28,7 +30,7 @@ Campi utili della tabella `admins`: `nome`, `attivo` (metti `false` per sospende
 Il link di ogni tappa usa il suo codice interno, quindi resta valido anche se cambi ordine o titolo.
 
 ## Protezione del login (Cloudflare Turnstile)
-1. Cloudflare → Turnstile → Add widget: nome a piacere, hostname del sito (es. `solstizio-estate.<account>.workers.dev`), modalità *Managed*.
+1. Cloudflare → Turnstile → Add widget: nome a piacere, hostname del sito (`solstizio-estate.turni-reparto.workers.dev`), modalità *Managed*.
 2. Copia la **Site Key** in `docs/config.js` → `turnstileSiteKey`.
 3. Supabase → Authentication → Attack Protection → *Enable Captcha protection* → provider Turnstile, incolla la **Secret Key**.
 Fai i passi 2 e 3 insieme: se il captcha è attivo su Supabase ma manca la chiave nel sito, il login non funziona.
