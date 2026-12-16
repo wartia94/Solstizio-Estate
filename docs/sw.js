@@ -1,5 +1,5 @@
 // Service worker: il tour resta consultabile anche senza connessione
-const V = "tour-v4"; // cambiare versione svuota le cache vecchie sui telefoni
+const V = "tour-v5"; // cambiare versione svuota le cache vecchie sui telefoni
 const SHELL = ["./", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png"];
 const SUPA = "https://kyevhlfioefoutemkqwl.supabase.co";
 

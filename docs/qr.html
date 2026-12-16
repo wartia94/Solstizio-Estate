@@ -39,6 +39,10 @@ button.primary{background:var(--wall2);border-color:var(--wall2);color:#fff;font
   .card{border-width:1pt}
   @page{size:A4;margin:12mm}
 }
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+select,input{-webkit-user-select:text;user-select:text}
+html.velato body>*{filter:blur(20px)}
+@media print{html.velato body>*{filter:none}}
 </style>
 </head>
 <body>
@@ -55,6 +59,7 @@ button.primary{background:var(--wall2);border-color:var(--wall2);color:#fff;font
 <p class="hint" id="msg" role="status">Caricamento…</p>
 <div class="grid" id="grid"></div>
 
+<script src="protezione.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script src="qr.js"></script>
