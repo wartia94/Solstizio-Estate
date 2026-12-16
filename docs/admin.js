@@ -7,7 +7,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2600)};
 const fail=(e)=>{toast("Errore: "+(e?.message||e));console.error(e)};
 const ask=t=>new Promise(r=>{$("dlgTxt").textContent=t;const d=$("dlg");d.showModal();$("dlgOk").onclick=()=>{d.close();r(true)};$("dlgNo").onclick=()=>{d.close();r(false)}});
-const pubUrl=p=>p?sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl:"";
+// anteprima delle foto con un link firmato che scade dopo un'ora: funziona anche con l'archivio chiuso al pubblico
+const firmata=async p=>{if(!p)return"";const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(p,3600);return error?"":data.signedUrl};
 const nul=v=>{v=String(v??"").trim();return v===""?null:v};
 /* un'operazione alla volta: niente doppi clic, doppi invii o salvataggi incrociati */
 let busy=false;
@@ -110,7 +111,8 @@ function pickStop(id){
   for(const [k,el] of Object.entries(F))$(el).value=k==="disegno"?({quadro:"trincea",vaso:"bunker",statua:"galleria"}[stop[k]]||stop[k]||"trincea"):(stop[k]??"");
   $("s_col").value=(stop.colori||[]).join(", ");
   $("s_head").textContent=`Tappa ${stops.indexOf(stop)+1}`;
-  showImg(pubUrl(stop.immagine_path));renderStopTr();
+  showImg("");const me=stop;$("s_rmimg").hidden=!me.immagine_path;
+  firmata(me.immagine_path).then(u=>{if(stop===me&&!pendingFile&&!removeImg&&u){showImg(u);licCheck()}});renderStopTr();
   $("fStop").hidden=false;renderStops();licCheck();
 }
 function showImg(src){$("s_img").hidden=!src;if(src)$("s_img").src=src;$("s_rmimg").hidden=!src}

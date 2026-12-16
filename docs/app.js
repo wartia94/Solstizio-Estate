@@ -30,7 +30,7 @@ const col=(c,i,d)=>/^#[0-9a-f]{3,8}$/i.test(c?.[i]||"")?c[i]:d;
 const sid=(s,i)=>"t"+(i+1)+"-"+String(s.base??s.titolo).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30);
 
 function art(s){
-  if(s.immagine&&!s.rotta&&/^https:\/\/[^"'()\\\s]+$/i.test(s.immagine))
+  if(s.immagine&&!s.rotta&&/^https?:\/\/[^"'()\\\s]+$/i.test(s.immagine))
     // immagine come sfondo (niente "salva immagine" con pressione lunga) con filigrana sopra; risoluzione invariata
     return `<div class="foto" role="img" aria-label="${esc(s.titolo)}" data-k="${esc(s.id||"")}" data-src="${esc(s.immagine)}" style="background-image:url('${esc(s.immagine)}')"></div><div class="filigrana" aria-hidden="true"></div>`;
   // disegni a tema Grande Guerra; i vecchi valori da museo restano validi e vengono ricondotti ai nuovi
@@ -102,7 +102,7 @@ function renderHome(){
   $("titolo").textContent=T.titolo||"Tour";
   $("intro").textContent=T.intro||"";
   // testata: la prima foto d'epoca del tour fa da sfondo, velata di verde
-  const f=T.tappe.find(s=>s.immagine&&!s.rotta&&/^https:\/\/[^"'()\\\s]+$/i.test(s.immagine));
+  const f=T.tappe.find(s=>s.immagine&&!s.rotta&&/^https?:\/\/[^"'()\\\s]+$/i.test(s.immagine));
   document.querySelector("#home header").style.setProperty("--testata",f?`url("${f.immagine}")`:"none");
   const done=T.tappe.filter((s,i)=>seen.has(sid(s,i))).length;
   $("meta").innerHTML=`<span><b>${T.tappe.length}</b> ${t(T.tappe.length===1?"stop1":"stops")}</span>${minutes()?`<span>${t("about")} <b>${minutes()}</b> ${t("minutes")}</span>`:""}<span><b>${done}</b> ${t("viewed")}</span>`;
@@ -200,10 +200,11 @@ async function load(){
   const slug=new URLSearchParams(location.search).get("tour")||C.tour||"battaglia-del-solstizio";
   slugNow=slug;
   if(!C.url||!C.anonKey)throw new Error("Supabase non configurato")
-  const q=`${C.url}/rest/v1/tours?slug=eq.${encodeURIComponent(slug)}&select=museo,titolo,intro,lingua,lingue_extra,traduzioni,sezioni,tappe(*)&tappe.order=ordine`;
-  const r=await fetch(q,{headers:{apikey:C.anonKey}});
+  // testi e foto arrivano dal sito stesso (Cloudflare), non direttamente dal database
+  const r=await fetch(`api/tour?tour=${encodeURIComponent(slug)}`,{headers:{accept:"application/json"}});
+  if(r.status===404)throw new Error("tour non trovato");
   if(!r.ok)throw new Error("HTTP "+r.status);
-  const d=await r.json().catch(()=>null),t=Array.isArray(d)?d[0]:null;
+  const d=await r.json().catch(()=>null),t=Array.isArray(d)?d[0]:d&&typeof d==="object"&&!d.errore?d:null;
   if(!t||typeof t!=="object")throw new Error("tour non trovato");
   const txt=v=>typeof v==="string"?v:v==null?"":String(v);
   t.tappe=(Array.isArray(t.tappe)?t.tappe:[]).filter(x=>x&&typeof x==="object").map(x=>({...x,titolo:txt(x.titolo)||"—",sala:txt(x.sala),descrizione:txt(x.descrizione),curiosita:txt(x.curiosita),citazione:txt(x.citazione),citazione_autore:txt(x.citazione_autore),
@@ -211,7 +212,7 @@ async function load(){
     immagine_path:typeof x.immagine_path==="string"?x.immagine_path:"",traduzioni:x.traduzioni&&typeof x.traduzioni==="object"?x.traduzioni:{}}));
   if(!t.tappe.length)throw new Error("tour senza tappe");
   t.titolo=txt(t.titolo);t.intro=txt(t.intro);t.museo=txt(t.museo);if(!t.traduzioni||typeof t.traduzioni!=="object")t.traduzioni={};
-  const img=p=>p?`${C.url}/storage/v1/object/public/tour-immagini/${p.split("/").map(encodeURIComponent).join("/")}`:"";
+  const img=p=>p?new URL("img/"+p.split("/").map(encodeURIComponent).join("/"),location.href).href:"";
   RAW={...t,img};
   const langs=[t.lingua||"it",...(Array.isArray(t.lingue_extra)?t.lingue_extra:[])].filter((v,i,a)=>/^[a-z]{2}$/.test(v)&&a.indexOf(v)===i);
   const want=new URLSearchParams(location.search).get("lang")||store.get("tour-lingua")||"";

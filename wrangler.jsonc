@@ -9,13 +9,21 @@
     // indirizzi inesistenti: pagina 404 statica, gratuita, senza eseguire codice (gli scanner non consumano quota)
     "not_found_handling": "404-page",
     // il codice gira prima dei file solo per le pagine riservate; tutto il resto è servito direttamente
-    "run_worker_first": ["/admin*", "/statistiche*", "/qr*"]
+    "run_worker_first": ["/admin*", "/statistiche*", "/qr*", "/api/*", "/img/*"]
   },
   // limiti per indirizzo IP, per ogni sede Cloudflare (periodo: 60 secondi)
   "ratelimits": [
     { "name": "LIMITE_RISERVATE", "namespace_id": "9401", "simple": { "limit": 60, "period": 60 } },
     { "name": "LIMITE_SITO", "namespace_id": "9402", "simple": { "limit": 120, "period": 60 } },
-    { "name": "LIMITE_SCANNER", "namespace_id": "9403", "simple": { "limit": 10, "period": 60 } }
+    { "name": "LIMITE_SCANNER", "namespace_id": "9403", "simple": { "limit": 10, "period": 60 } },
+    { "name": "LIMITE_API", "namespace_id": "9404", "simple": { "limit": 30, "period": 60 } },
+    { "name": "LIMITE_FOTO", "namespace_id": "9405", "simple": { "limit": 200, "period": 60 } }
   ],
+  // indirizzo e chiave pubblica del database (non segreti). La chiave segreta SUPABASE_SECRET_KEY
+  // non sta qui: si imposta come "Secret" nel pannello di Cloudflare
+  "vars": {
+    "SUPABASE_URL": "https://kyevhlfioefoutemkqwl.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_AhgwHzvzVjIjDwwyaOgL6g_ArC9DQtC"
+  },
   "observability": { "enabled": true, "head_sampling_rate": 1 }
 }
