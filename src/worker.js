@@ -111,7 +111,10 @@ async function api(request, env, ctx, url, ip) {
       return json({ errore: "servizio non disponibile" }, 502, { "cache-control": "no-store" });
     }
   }, 60);
-  const out = new Response(r.body, r); out.headers.set("cache-control", "no-cache"); return out;
+  const out = new Response(r.body, r); out.headers.set("cache-control", "no-cache");
+  // dice solo quale accesso è in uso (mai la chiave): utile per verificare la configurazione
+  out.headers.set("x-accesso-dati", env.SUPABASE_SECRET_KEY ? (String(env.SUPABASE_SECRET_KEY).startsWith("sb_secret_") ? "chiave-segreta" : "chiave-segreta-formato-strano") : "chiave-pubblica");
+  return out;
 }
 
 async function foto(request, env, ctx, url, ip, percorso) {
