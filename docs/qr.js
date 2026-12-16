@@ -7,7 +7,7 @@ async function api(q){const r=await fetch(`${C.url}/rest/v1/${q}`,{headers:{apik
 function svg(text){const q=qrcode(0,"M");q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}
 function render(){
   const t=tours.find(x=>x.slug===$("tour").value);if(!t)return;
-  const home=`${base}?tour=${encodeURIComponent(t.slug)}`;
+  const home=t.slug===(C.tour||"")?base:`${base}?tour=${encodeURIComponent(t.slug)}`; // tour principale: indirizzo pulito
   const cards=[{n:"",titolo:"Inizio del tour",sala:t.museo,url:home,cta:"Inquadra per iniziare la visita"}]
     .concat(t.tappe.map((s,i)=>({n:i+1,titolo:s.titolo,sala:s.sala,url:`${home}#p-${s.id.slice(0,8)}`,cta:"Inquadra per leggere la scheda"})));
   $("grid").innerHTML=cards.map(c=>`<div class="card"><span class="tour">${esc(t.titolo)}</span>${c.n?`<span class="n">${c.n}</span>`:""}
