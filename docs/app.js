@@ -33,34 +33,62 @@ function art(s){
   if(s.immagine&&!s.rotta&&/^https:\/\/[^"'()\\\s]+$/i.test(s.immagine))
     // immagine come sfondo (niente "salva immagine" con pressione lunga) con filigrana sopra; risoluzione invariata
     return `<div class="foto" role="img" aria-label="${esc(s.titolo)}" data-k="${esc(s.id||"")}" data-src="${esc(s.immagine)}" style="background-image:url('${esc(s.immagine)}')"></div><div class="filigrana" aria-hidden="true"></div>`;
-  const c=s.colori, k=s.disegno||"quadro";
-  const wall=`<rect width="400" height="300" fill="#5a1626"/><rect y="240" width="400" height="60" fill="#3d0e19"/><ellipse cx="200" cy="40" rx="140" ry="60" fill="#ffffff" opacity=".07"/>`;
-  if(k==="vaso"){const a=col(c,0,"#c2662d"),b=col(c,1,"#1c1410");
-    return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${wall}
-    <rect x="130" y="236" width="140" height="64" fill="#e9e3d8"/><rect x="130" y="236" width="140" height="8" fill="#fff"/>
-    <ellipse cx="200" cy="236" rx="48" ry="7" fill="#000" opacity=".3"/>
-    <path d="M178 70h44v14c0 10 36 26 38 70s-24 72-38 82h-44c-14-10-40-38-38-82s38-60 38-70z" fill="${a}"/>
-    <path d="M200 70h22v14c0 10 36 26 38 70s-24 72-38 82h-22z" fill="#000" opacity=".16"/>
-    <path d="M150 140h100v34H150z" fill="${b}" opacity=".85"/><circle cx="185" cy="157" r="9" fill="${a}"/><circle cx="215" cy="157" r="9" fill="${a}"/>
-    <path d="M178 84c-14 2-24 14-20 34M222 84c14 2 24 14 20 34" stroke="${b}" stroke-width="7" fill="none"/>
-    <path d="M170 98c4-6 10-8 14-8" stroke="#fff" stroke-width="5" fill="none" opacity=".4" stroke-linecap="round"/></svg>`}
-  if(k==="statua"){const a=col(c,0,"#eeeae2"),b=col(c,1,"#a39c90");
-    return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${wall}
-    <rect x="150" y="200" width="100" height="100" fill="#cfc8bb"/><rect x="150" y="200" width="100" height="10" fill="#e6e0d4"/><rect x="200" y="210" width="50" height="90" fill="#000" opacity=".12"/>
-    <path d="M168 200c0-22 12-34 32-36s32 14 32 36z" fill="${a}"/>
-    <ellipse cx="200" cy="112" rx="34" ry="44" fill="${a}"/><path d="M200 68a34 44 0 0 1 0 88z" fill="${b}" opacity=".55"/>
-    <rect x="188" y="148" width="24" height="22" fill="${a}"/><rect x="200" y="148" width="12" height="22" fill="${b}" opacity=".55"/>
-    <path d="M168 96c4-30 60-36 66 0-14-12-50-14-66 0z" fill="${b}" opacity=".7"/>
-    <path d="M190 120l-4 14h10M178 108h10M210 108h10" stroke="${b}" stroke-width="3" fill="none"/></svg>`}
-  const a=col(c,0,"#2b3a2f"),b=col(c,1,"#c99a6b"),d=col(c,2,"#7a1f2b");
-  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${wall}
-  <rect x="96" y="36" width="208" height="214" fill="#c8a24f"/><rect x="96" y="36" width="208" height="6" fill="#f0d68f"/><rect x="108" y="48" width="184" height="190" fill="#8a6a28"/>
-  <rect x="114" y="54" width="172" height="178" fill="${a}"/>
-  ${c&&c.length>2&&/ritratto|gentil|donna|uomo/i.test(s.titolo)
-   ?`<path d="M150 232c0-40 20-62 50-62s50 22 50 62z" fill="${d}"/><ellipse cx="200" cy="128" rx="26" ry="32" fill="${b}"/><path d="M174 120c0-30 52-30 52 0-6-14-46-14-52 0z" fill="#2a1a12"/><circle cx="190" cy="188" r="3" fill="#fff"/><circle cx="200" cy="191" r="3" fill="#fff"/><circle cx="210" cy="188" r="3" fill="#fff"/><rect x="176" y="208" width="48" height="16" fill="#efe6d2"/>`
-   :`<rect x="114" y="54" width="172" height="90" fill="${a}"/><path d="M114 150l40-40 30 26 36-46 66 62v20H114z" fill="${a}" opacity=".6"/><path d="M114 170c50-14 120-14 172 0v62H114z" fill="${b}"/><path d="M150 232c20-30 60-50 136-52v14c-60 4-96 18-110 38z" fill="${d}"/><circle cx="250" cy="86" r="12" fill="#fff" opacity=".7"/>`}
-  <rect x="114" y="54" width="172" height="178" fill="#000" opacity=".06"/>
-  <rect x="170" y="262" width="60" height="12" fill="#eadfca"/></svg>`;
+  // disegni a tema Grande Guerra; i vecchi valori da museo restano validi e vengono ricondotti ai nuovi
+  const c=s.colori, k={quadro:"trincea",vaso:"bunker",statua:"galleria"}[s.disegno]||s.disegno||"trincea";
+  const a=col(c,0,"#6b7a45"),b=col(c,1,"#8a7350"),d=col(c,2,"#c9a227");
+  const g="cl"+(art.n=(art.n||0)+1); // id unico: un gradiente in una vista nascosta non verrebbe disegnato
+  const cielo=`<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d9479"/><stop offset="1" stop-color="#c9c3a8"/></linearGradient></defs><rect width="400" height="300" fill="url(#${g})"/>`;
+  const svg=x=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${x}</svg>`;
+  const filo=(y,x0,x1)=>{let o="";for(let x=x0;x<=x1;x+=46)o+=`<path d="M${x} ${y+34}l4-44" stroke="#3b2f22" stroke-width="5"/>`;
+    for(let x=x0;x<x1;x+=12)o+=`<path d="M${x} ${y}l6 -5m0 5l-6 -5" stroke="#2a2520" stroke-width="1.6"/>`;
+    return o+`<path d="M${x0} ${y}C${x0+60} ${y-14} ${x1-60} ${y+14} ${x1} ${y}M${x0} ${y+14}C${x0+60} ${y+2} ${x1-60} ${y+26} ${x1} ${y+12}" stroke="#2a2520" stroke-width="2" fill="none"/>`};
+  if(k==="bunker")return svg(`${cielo}
+    <path d="M0 150C90 118 170 128 260 110S380 120 400 112V300H0z" fill="${a}"/>
+    <path d="M0 196C120 176 260 186 400 170V300H0z" fill="#4b5233"/>
+    <path d="M96 222V152c0-20 18-34 40-36h128c22 2 40 16 40 36v70z" fill="#a3a08f"/>
+    <path d="M96 152c0-20 18-34 40-36h128c22 2 40 16 40 36z" fill="#b9b6a5"/><path d="M200 116h64c22 2 40 16 40 36v70h-104z" fill="#000" opacity=".12"/>
+    <rect x="140" y="160" width="120" height="16" rx="2" fill="#1d1f16"/><rect x="146" y="176" width="108" height="5" fill="#000" opacity=".25"/>
+    <path d="M86 222h228v14H86z" fill="#6f6a57"/><path d="M60 236c50-10 230-10 280 0v64H60z" fill="${b}"/>
+    ${[0,1,2,3,4].map(i=>`<ellipse cx="${84+i*30}" cy="244" rx="16" ry="9" fill="#c2b48c" stroke="#7d6c48"/>`).join("")}
+    ${[0,1,2,3].map(i=>`<ellipse cx="${232+i*30}" cy="244" rx="16" ry="9" fill="#c2b48c" stroke="#7d6c48"/>`).join("")}
+    <path d="M120 120l6-14 10 10M290 124l-4-16-10 12" stroke="${a}" stroke-width="6" fill="none"/>`);
+  if(k==="galleria")return svg(`<rect width="400" height="300" fill="#5d5544"/>
+    <path d="M0 0h400v300H0z" fill="#4a4436"/><path d="M0 40c60 20 90-10 150 6s110-20 170 0 80-6 80-6V0H0z" fill="#6b624e"/>
+    <path d="M90 300V150C90 84 142 52 200 52s110 32 110 98v150z" fill="#17150f"/>
+    <path d="M130 300V170c0-42 30-66 70-66s70 24 70 66v130z" fill="#2a2519"/>
+    <path d="M168 300v-96c0-20 14-32 32-32s32 12 32 32v96z" fill="${d}" opacity=".35"/>
+    <circle cx="200" cy="196" r="9" fill="${d}"/><circle cx="200" cy="196" r="22" fill="${d}" opacity=".18"/>
+    <path d="M96 300V150M304 300V150" stroke="${b}" stroke-width="14"/><path d="M90 150C96 96 140 64 200 62s104 34 110 88" stroke="${b}" stroke-width="12" fill="none"/>
+    <path d="M140 300V174M260 300V174M134 176c6-32 30-50 66-50s60 18 66 50" stroke="${b}" stroke-width="8" fill="none" opacity=".75"/>
+    <path d="M150 300l30-60M250 300l-30-60" stroke="#8a7d5c" stroke-width="3" opacity=".6"/><path d="M175 244h50M168 262h64M160 282h80" stroke="#8a7d5c" stroke-width="4" opacity=".6"/>`);
+  if(k==="fiume")return svg(`${cielo}
+    <path d="M0 140C70 104 150 96 230 110s130 18 170 6V300H0z" fill="${a}"/>
+    <path d="M0 150C80 140 140 126 210 134s120 6 190 10v40H0z" fill="#4b5233" opacity=".6"/>
+    <path d="M0 190h400v110H0z" fill="#b8ad8d"/>
+    <path d="M0 212C90 198 170 226 260 210s110-6 140 0v56C320 280 240 252 150 268S40 270 0 262z" fill="#5f7b82"/>
+    <path d="M30 232c40-6 70 4 110-2M180 246c40-8 80 4 130-4M60 252c30-2 50 2 80 0" stroke="#c9d6d4" stroke-width="2" fill="none" opacity=".7"/>
+    ${[0,1,2,3,4,5].map(i=>`<rect x="${70+i*44}" y="${222+(i%2)*4}" width="34" height="12" rx="6" fill="#3d3528"/>`).join("")}
+    <path d="M60 222h296" stroke="${b}" stroke-width="5"/><path d="M60 214h296" stroke="${b}" stroke-width="2"/>
+    ${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${66+i*40} 222v-8" stroke="${b}" stroke-width="2"/>`).join("")}
+    <path d="M300 112l6-30 6 30M340 118l5-22 5 22" fill="#3b4026"/><text x="18" y="290" font-family="Oswald,sans-serif" font-size="14" fill="#3f4a2a" opacity=".55">PIAVE</text>`);
+  if(k==="reticolato")return svg(`${cielo}
+    <path d="M0 170C100 150 300 160 400 146V300H0z" fill="${b}"/><path d="M0 230c90-14 300-8 400-20V300H0z" fill="#6d5a3a"/>
+    <circle cx="90" cy="250" r="16" fill="#5a4a30"/><circle cx="300" cy="262" r="22" fill="#5a4a30"/><circle cx="300" cy="262" r="12" fill="#3f3322"/>
+    ${filo(178,20,380)}${filo(214,0,400)}
+    <path d="M330 168l20-60M330 168l-14-40" stroke="#3b2f22" stroke-width="4"/>`);
+  return svg(`${cielo}
+    <path d="M0 120C100 100 200 112 300 98s80 4 100 0V300H0z" fill="${a}" opacity=".65"/>
+    ${filo(116,10,390)}
+    <path d="M0 150h400v150H0z" fill="#5a4a30"/>
+    <path d="M0 150h400v18H0z" fill="${b}"/>
+    ${[0,1,2,3,4,5,6,7,8].map(i=>`<ellipse cx="${22+i*46}" cy="152" rx="24" ry="11" fill="#c2b48c" stroke="#7d6c48" stroke-width="2"/><ellipse cx="${45+i*46}" cy="138" rx="24" ry="11" fill="#cbbd95" stroke="#7d6c48" stroke-width="2"/>`).join("")}
+    <path d="M0 168h400v70H0z" fill="#6b5a3c"/>
+    ${[0,1,2,3,4,5,6,7,8,9].map(i=>`<path d="M${i*44} 168v70" stroke="#4a3d28" stroke-width="5"/>`).join("")}
+    <path d="M0 182h400M0 206h400" stroke="#4a3d28" stroke-width="3" opacity=".7"/>
+    <path d="M0 238h400v62H0z" fill="#3f3322"/>
+    ${[0,1,2,3,4,5,6,7,8,9,10].map(i=>`<rect x="${i*38+4}" y="246" width="30" height="40" fill="#7d6a48" transform="skewX(-12)"/>`).join("")}
+    <path d="M232 168l16-40M236 166l18-36" stroke="#2a2520" stroke-width="3"/><circle cx="250" cy="126" r="5" fill="#2a2520"/>
+    <path d="M300 154c0-14 10-22 22-22s22 8 22 22z" fill="${a}"/><path d="M296 154h52" stroke="#3b4026" stroke-width="4"/>`);
 }
 
 function credit(c){if(!c||typeof c!=="object")return"";

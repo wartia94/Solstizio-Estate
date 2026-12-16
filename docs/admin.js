@@ -104,7 +104,7 @@ function pickStop(id){
   dirty=false;
   stop=stops.find(s=>s.id===id)||null;if(!stop)return;
   pendingFile=null;removeImg=false;$("s_file").value="";
-  for(const [k,el] of Object.entries(F))$(el).value=stop[k]??(k==="disegno"?"quadro":"");
+  for(const [k,el] of Object.entries(F))$(el).value=k==="disegno"?({quadro:"trincea",vaso:"bunker",statua:"galleria"}[stop[k]]||stop[k]||"trincea"):(stop[k]??"");
   $("s_col").value=(stop.colori||[]).join(", ");
   $("s_head").textContent=`Tappa ${stops.indexOf(stop)+1}`;
   showImg(pubUrl(stop.immagine_path));renderStopTr();
@@ -152,7 +152,7 @@ const move=once(async b=>{
 });
 $("addStop").onclick=once(async()=>{if(!tour?.id||!leaveOk())return;dirty=false;
   const ordine=(stops.at(-1)?.ordine||0)+1;
-  const {data,error}=await sb.from("tappe").insert({tour_id:tour.id,ordine,titolo:"Nuova tappa",disegno:"quadro"}).select().single();
+  const {data,error}=await sb.from("tappe").insert({tour_id:tour.id,ordine,titolo:"Nuova tappa",disegno:"trincea"}).select().single();
   if(error)return fail(error.code==="23505"?"ordine in conflitto, ricarico l'elenco: riprova":error);await loadStops(data.id);$("s_titolo").select();
 });
 
