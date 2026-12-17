@@ -116,6 +116,7 @@ ol.stops:before{content:"";position:absolute;left:23px;top:24px;bottom:24px;widt
 .cit{margin:22px 0;padding:4px 0 4px 18px;border-left:4px solid var(--wall2)}
 .cit blockquote{margin:0;font-style:italic;font-size:1.08em}.cit blockquote p{margin:.4em 0}
 .cit figcaption{color:var(--soft);font-size:14px;margin-top:6px}.cit figcaption:before{content:"— "}
+.ioshint{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-left:4px solid #c9a227;border-radius:0 4px 4px 0;padding:12px 14px;margin:-18px 0 30px;font-size:15px}.ioshint svg{flex:none;color:var(--wall2);margin-top:2px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* deterrenti: niente selezione, niente menu di salvataggio, filigrana sulle immagini, sfocatura quando la pagina è in secondo piano */
@@ -153,7 +154,7 @@ html.velato main{filter:blur(22px);transition:filter .1s}
       <button id="reset" data-i="reset">Azzera progresso</button>
       <button id="install" hidden data-i="install">Installa l'app</button>
     </div>
-    <p class="sample" id="iosHint" hidden data-i="iosHint"></p>
+    <p class="ioshint" id="iosHint" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="iosHint"></span></p>
   </div>
 </main>
 
