@@ -117,6 +117,7 @@ ol.stops:before{content:"";position:absolute;left:23px;top:24px;bottom:24px;widt
 .cit blockquote{margin:0;font-style:italic;font-size:1.08em}.cit blockquote p{margin:.4em 0}
 .cit figcaption{color:var(--soft);font-size:14px;margin-top:6px}.cit figcaption:before{content:"— "}
 .ioshint{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-left:4px solid #c9a227;border-radius:0 4px 4px 0;padding:12px 14px;margin:-18px 0 30px;font-size:15px}.ioshint svg{flex:none;color:var(--wall2);margin-top:2px}
+.piede{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding:16px 0 calc(22px + env(safe-area-inset-bottom,0px));text-align:center}.piede a{color:var(--ink);font-weight:600}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* deterrenti: niente selezione, niente menu di salvataggio, filigrana sulle immagini, sfocatura quando la pagina è in secondo piano */
@@ -204,6 +205,7 @@ html.velato main{filter:blur(22px);transition:filter .1s}
     <p id="fbMsg" class="sample" role="status"></p>
   </form>
 </main>
+<footer class="piede"><div class="wrap"><span data-i="photoNote">Le foto sono di proprietà dell'Esercito Italiano.</span> <a href="note-legali" data-i="photoLink">Note sulle immagini</a></div></footer>
 
 <div id="velo" role="button" tabindex="0" hidden><p data-i="veil">Contenuto protetto: tocca qui o torna sulla pagina per continuare.</p></div>
 <script src="config.js"></script>
