@@ -77,3 +77,9 @@ Link diretto a un tour: `/?tour=slug`. Link diretto a una tappa: `/?tour=slug#t3
 - **Worker di difesa (`src/worker.js`):** gira solo per le pagine riservate (admin, statistiche, QR) e per gli indirizzi che non esistono. Accetta solo GET/HEAD, risponde subito 404 agli scanner (`.env`, `.git`, `wp-login.php`, `.php`…), limita le richieste per IP (60/min sulle pagine riservate, 120/min sugli indirizzi inesistenti, 10/min per gli scanner) e marca le pagine riservate come non indicizzabili e non memorizzabili.
 - **Supabase:** visite e questionario hanno limiti per IP (1500 visite/ora, 40 risposte/ora per IP, larghi per i gruppi su rete condivisa) oltre ai limiti globali. L'IP non viene salvato: solo un'impronta cifrata con segreto e data, cancellata dopo 24 ore.
 - **Con un dominio proprio** (consigliato): attivare in Cloudflare Bot Fight Mode, le regole gestite del WAF, una regola di rate limiting e, in caso di attacco, la modalità "Under Attack". Su un indirizzo `workers.dev` queste impostazioni non sono disponibili.
+
+## Accesso ai contenuti (dal 17/12/2026)
+- Testi del tour: `/api/tour?tour=<slug>` ed elenco `/api/tours`, serviti dal Worker con la chiave segreta `SUPABASE_SECRET_KEY` (Secret in Cloudflare, Impostazioni > Variabili e segreti).
+- Foto: `/img/<percorso>`, solo se la tappa è pubblicata; archivio `tour-immagini` privato, niente foto dentro altri siti.
+- Controllo: `/api/stato` risponde `chiave-segreta` quando tutto è a posto.
+- Il ruolo `anon` non legge più `tours` e `tappe`; può solo inviare visite e questionari.
