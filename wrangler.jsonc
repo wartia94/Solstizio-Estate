@@ -12,9 +12,10 @@
     "run_worker_first": ["/admin*", "/statistiche*", "/qr*", "/api/*", "/img/*"]
   },
   // dominio del tour (acquistato su Cloudflare): Cloudflare crea da solo il record DNS e il certificato.
-  // L'indirizzo workers.dev resta attivo, così i QR già stampati continuano a funzionare.
+  // L'indirizzo workers.dev (turni-reparto) è spento: il sito risponde solo sul dominio del tour.
   "routes": [{ "pattern": "tourbattagliadelsolstizio.com", "custom_domain": true }],
-  "workers_dev": true,
+  "workers_dev": false,
+  "preview_urls": false,
   // limiti per indirizzo IP, per ogni sede Cloudflare (periodo: 60 secondi)
   "ratelimits": [
     { "name": "LIMITE_RISERVATE", "namespace_id": "9401", "simple": { "limit": 60, "period": 60 } },
