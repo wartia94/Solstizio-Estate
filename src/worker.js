@@ -1,4 +1,5 @@
 // Scudo di rete davanti al sito (Cloudflare Workers).
+import { inviaEvento } from "./pannello.js";
 // Le pagine pubbliche, i file statici e gli indirizzi inesistenti (pagina 404) sono serviti direttamente
 // da Cloudflare, gratis e senza limiti: questo codice gira solo per le pagine riservate (admin, statistiche, QR), per i testi del tour (/api) e per le foto (/img).
 // Un flusso di richieste verso quelle pagine può comunque consumare la quota giornaliera del piano gratuito
@@ -142,8 +143,7 @@ async function foto(request, env, ctx, url, ip, percorso) {
   return r;
 }
 
-export default {
-  async fetch(request, env, ctx) {
+async function gestisci(request, env, ctx) {
     const url = new URL(request.url);
     const ip = chiaveIp(request.headers.get("cf-connecting-ip"));
 
@@ -175,5 +175,15 @@ export default {
     r.headers.set("x-frame-options", "DENY");
     r.headers.set("x-robots-tag", "noindex, nofollow");
     return r;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const scanner = SCANNER.test(url.pathname);
+    const res = await gestisci(request, env, ctx);
+    // Copia dell'esito al pannello Scudo (best effort, non cambia la risposta).
+    inviaEvento(env, ctx, request, url, res.status, scanner);
+    return res;
   },
 };

@@ -28,7 +28,14 @@
   // non sta qui: si imposta come "Secret" nel pannello di Cloudflare
   "vars": {
     "SUPABASE_URL": "https://kyevhlfioefoutemkqwl.supabase.co",
-    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_AhgwHzvzVjIjDwwyaOgL6g_ArC9DQtC"
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_AhgwHzvzVjIjDwwyaOgL6g_ArC9DQtC",
+    // Pannello Scudo (console SaaS): lo scudo manda una copia dell'esito di ogni richiesta che
+    // passa dal Worker, così il traffico delle pagine protette compare nel pannello (src/pannello.js).
+    // L'indirizzo del pannello e la chiave pubblica del sito; il segreto va messo come Secret in Cloudflare:
+    //   npx wrangler secret put SCUDO_PANNELLO_SECRET
+    // Senza il segreto non viene inviato nulla: il segreto è l'interruttore dell'invio.
+    "SCUDO_PANNELLO_API": "https://pannello-production-9e357710.up.railway.app",
+    "SCUDO_PANNELLO_SITE_KEY": "sk_site_962f27ef85492e238366b1a4"
   },
   "observability": { "enabled": true, "head_sampling_rate": 1 }
 }
