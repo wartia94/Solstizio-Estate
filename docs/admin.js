@@ -68,7 +68,7 @@ function renderStopTr(){
 }
 function fillTour(){tourDirty=false;
   const t=tour||{};
-  $("t_museo").value=t.museo||"";$("t_slug").value=t.slug||"";$("t_titolo").value=t.titolo||"";$("t_intro").value=t.intro||"";$("t_pub").checked=!!t.pubblicato;
+  $("t_museo").value=t.museo||"";$("t_slug").value=t.slug||"";$("t_titolo").value=t.titolo||"";$("t_intro").value=t.intro||"";$("t_pub").checked=!!t.pubblicato;$("t_biblio").value=(Array.isArray(t.bibliografia)?t.bibliografia:[]).join("\n");
   const zs=Array.isArray(t.sezioni)?t.sezioni:[];
   for(let i=1;i<=4;i++){const z=zs[i-1]||{};$(`z${i}_t`).value=z.titolo||"";$(`z${i}_d`).value=z.descrizione||"";$(`z${i}_g`).value=["trincea","bunker","galleria","fiume","reticolato"].includes(z.disegno)?z.disegno:"trincea";
     $("s_sez").options[i].textContent=`${i} · ${z.titolo||"(senza titolo)"}`}$("t_langs").value=(t.lingue_extra||[]).join(", ");$("t_tr").innerHTML="";renderTourTr();
@@ -135,6 +135,7 @@ $("fTour").onsubmit=once(async e=>{e.preventDefault();
   const ls=tourLangs(),trs={...(tour?.traduzioni||{})};
   for(const l of ls){const o={titolo:nul($(`tt_${l}_titolo`)?.value),intro:nul($(`tt_${l}_intro`)?.value)};trs[l]=Object.fromEntries(Object.entries(o).filter(([,v])=>v))}
   const row={museo:$("t_museo").value.trim(),slug:$("t_slug").value.trim(),titolo:$("t_titolo").value.trim(),intro:nul($("t_intro").value),pubblicato:$("t_pub").checked,lingue_extra:ls,traduzioni:trs,
+    bibliografia:$("t_biblio").value.split(/\n/).map(s=>s.trim().slice(0,1000)).filter(Boolean).slice(0,300),
     sezioni:[1,2,3,4].map(i=>({titolo:$(`z${i}_t`).value.trim(),descrizione:$(`z${i}_d`).value.trim(),disegno:$(`z${i}_g`).value}))};
   const q=tour?.id?sb.from("tours").update(row).eq("id",tour.id).select().single():sb.from("tours").insert(row).select().single();
   const {data,error}=await q;if(error)return fail(error.code==="23505"?"indirizzo breve già usato da un altro tour":error.code==="23514"?"un campo non è valido o è troppo lungo":error);

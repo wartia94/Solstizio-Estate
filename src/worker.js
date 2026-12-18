@@ -59,7 +59,7 @@ async function tour(env, slug) {
     if (!r.ok) throw new Error("rpc " + r.status);
     return r.json();
   }
-  const r = await supabase(env, `/rest/v1/tours?slug=eq.${encodeURIComponent(slug)}&select=museo,titolo,intro,lingua,lingue_extra,traduzioni,sezioni,tappe(*)&tappe.order=ordine`);
+  const r = await supabase(env, `/rest/v1/tours?slug=eq.${encodeURIComponent(slug)}&select=museo,titolo,intro,lingua,lingue_extra,traduzioni,sezioni,bibliografia,tappe(*)&tappe.order=ordine`);
   if (!r.ok) throw new Error("rest " + r.status);
   const d = await r.json();
   return Array.isArray(d) ? d[0] || null : null;

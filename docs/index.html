@@ -118,6 +118,16 @@ ol.stops:before{content:"";position:absolute;left:23px;top:24px;bottom:24px;widt
 .cit figcaption{color:var(--soft);font-size:14px;margin-top:6px}.cit figcaption:before{content:"— "}
 .ioshint{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-left:4px solid #c9a227;border-radius:0 4px 4px 0;padding:12px 14px;margin:-18px 0 30px;font-size:15px}.ioshint svg{flex:none;color:var(--wall2);margin-top:2px}
 .piede{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding:16px 0 calc(22px + env(safe-area-inset-bottom,0px));text-align:center}.piede a{color:var(--ink);font-weight:600}
+.biblio{border-top:1px solid var(--line);margin:0 0 30px;padding-top:6px}
+.biblio summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}
+.biblio summary::-webkit-details-marker{display:none}
+.biblio summary:after{content:"+";font:700 22px/1 Oswald,sans-serif;color:var(--gold);margin-left:auto}
+.biblio[open] summary:after{content:"−"}
+.biblio summary h2{font-size:22px}
+.biblio h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:18px 0 6px}
+.biblio ol{margin:0;padding-left:0;list-style:none}
+.biblio li{padding:7px 0 7px 14px;border-left:3px solid var(--line);margin:6px 0;font-size:15px;line-height:1.5;-webkit-user-select:text;user-select:text}
+.biblio a{word-break:break-all}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* deterrenti: niente selezione, niente menu di salvataggio, filigrana sulle immagini, sfocatura quando la pagina è in secondo piano */
@@ -156,6 +166,7 @@ html.velato main{filter:blur(22px);transition:filter .1s}
       <button id="install" hidden data-i="install">Installa l'app</button>
     </div>
     <p class="ioshint" id="iosHint" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="iosHint"></span></p>
+    <details class="biblio" id="biblio" hidden><summary><h2 data-i="biblio">Bibliografia</h2></summary><div id="biblioList"></div></details>
   </div>
 </main>
 
